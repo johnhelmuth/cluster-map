@@ -8,8 +8,10 @@ import clustersSchema from '~/data/schemas/clusters/clusters.schema.json';
 import characterSchema from '~/data/schemas/characters/character.schema.json';
 import stuntSchema from '~/data/schemas/characters/stunt.schema.json';
 import userPreferencesSchema from '~/data/schemas/user-preferences.schema.json';
+import randomTableSchema from '~/data/schemas/tables/random-table.schema.json';
 import type { CharacterData } from '~/types/character/CharacterTypes';
 import type {UserPreferencesData} from "~/composables/use-user-preferences";
+import type {RandomTableData} from "~/types/TableTypes";
 
 export function getParseClusters() : Parse {
   const parse = parser(clustersSchema, {
@@ -34,6 +36,16 @@ export const parseCharacter = parser(characterSchema, {
 
 export function parseAsCharacterData(data: any): data is CharacterData {
   const parseResults = parseCharacter(JSON.stringify(data));
+  if (! parseResults?.valid) {
+    console.warn('Invalid character. parseResults: ', parseResults);
+  }
+  return !! parseResults?.valid;
+}
+
+export const parseRandomTable = parser(randomTableSchema, { mode: "lax", includeErrors: true });
+
+export function isRandomTableData(data: any): data is RandomTableData {
+  const parseResults = parseRandomTable(JSON.stringify(data));
   if (! parseResults?.valid) {
     console.warn('Invalid character. parseResults: ', parseResults);
   }

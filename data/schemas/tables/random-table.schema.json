@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://in-dire-straits.space/data/schemas/tables/table.schema.json",
+  "$defs": {
+    "Table": {
+      "title": "Rollable Table",
+      "description": "A table with multiple choices for a role playing game (or wherever you need that sort of thing.)",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of thingy the data describes, 'table'.",
+          "type": "string",
+          "const": "table"
+        },
+        "schemaVersion": {
+          "description": "The version of the schema for the data.",
+          "type": "string",
+          "const": "1"
+        },
+        "id": {
+          "title": "ID",
+          "description": "Unique identifier for the table.",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "description": "The title of the table, shown in lists and possibly a header.",
+          "type": "string"
+        },
+        "description": {
+          "title": "Description",
+          "description": "The description of the table, Markdown allowed.",
+          "type": "string"
+        },
+        "choices": {
+          "title": "Choices",
+          "description": "List of choices for the table, one choice per row.",
+          "type": "array",
+          "item": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "The choice for this row. Markdown supported."
+              },
+              {
+                "$ref": "#/$defs/Table"
+              }
+            ]
+          }
+        }
+      },
+      "required": [
+        "choices"
+      ]
+    }
+  },
+  "$ref": "#/$defs/Table"
+}
