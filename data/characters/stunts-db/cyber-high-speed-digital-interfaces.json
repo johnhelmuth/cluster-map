@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "1",
+  "type": "stunt",
+  "name": "Cybernetic High Speed Digital Interfaces",
+  "description": "Because I have *embedded high-speed computer interfaces*, I get +2 to *Academics* to Overcome or Create an Advantage when researching information and make it appear that I just know the information.  \n* This works as long as the information is in public systems (or systems into which I have hacked) and only when those systems are within light speed limits (i.e. within the same star system.)  \n* A perceptive viewer can make an *Overcome* roll to determine that I am using this system during a conversation, using *Rapport* or *Notice*.\n  * I can *Defend* against the *Rapport/Notice Overcome* roll using *Deceive*.  \n  * The *Rapport/Notice* *Overcome* roll gets a bonus based on the complexity of the information, how buried the information may be in the computer systems involved, and how far away the computer systems are.  \n  * Information Complexity: GM judgement call +0 to +3 to the *Rapport/Notice Overcome* roll.  \n  * Information Location:\n    * Private computer systems I've previously hacked: +1 to the *Rapport/Notice Overcome* roll.  \n    * Other side of the planet: +1 to the *Rapport/Notice Overcome* roll.  \n    * Another planet in the stellar system: +3 to the *Rapport/Notice Overcome* roll.å",
+  "mechanics": [
+    {
+      "mechanicType": "dice-roll",
+      "parameters": {
+        "trait": "Academics",
+        "modifier": 2,
+        "actions": [
+          "Overcome",
+          "CaA"
+        ]
+      }
+    }
+  ]
+}

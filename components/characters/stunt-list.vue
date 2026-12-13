@@ -16,8 +16,8 @@ const props = defineProps<{
     <ul>
       <li v-for="(stunt, indx) in stunts" class="stunt-item property-item">
         <h4>{{ stunt.name }}</h4>
-        <MDC v-if="stunt.description" :value="stunt.description" />
-        <template v-if="stunt.mechanics?.length" >
+        <MDC v-if="stunt.description" class="stunt-description" :value="stunt.description"/>
+        <template v-if="stunt.mechanics?.length">
           <p v-for="mechanicDescription in character.stuntMechanicsDescription(indx)" class="mechanic-description">{{
               mechanicDescription.description
             }}</p>
@@ -32,6 +32,16 @@ const props = defineProps<{
 
 .stunt-item > * {
   grid-column: 1 / 3;
+}
+
+.stunt-item :deep(.stunt-description > ul) {
+  list-style-type: disc;
+  padding-left: 1rem;
+
+  :deep(li ul) {
+    list-style-type: "- ";
+    padding-left: 1rem;
+  }
 }
 
 .stunt-item .mechanic-description {
