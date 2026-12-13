@@ -6,10 +6,12 @@
   "description": "Use this table to generate the name of a part for a spaceship.",
   "choices": [
     {
+      "id": "locations",
       "title": "Locations",
       "choices": [
         "aft",
         "fore",
+        "forward",
         "port",
         "starboard",
         "primary",
@@ -17,6 +19,7 @@
       ]
     },
     {
+      "id": "adjectives",
       "title": "Adjectives",
       "choices": [
         "anti",
@@ -58,6 +61,7 @@
       ]
     },
     {
+      "id": "nouns",
       "title": "Nouns",
       "choices": [
         "actuator",

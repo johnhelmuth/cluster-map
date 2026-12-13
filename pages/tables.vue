@@ -4,35 +4,16 @@ import {useRandomTableStore} from "~/stores/use-random-table-store";
 import type {RandomTableData} from "~/types/TableTypes";
 import {getRandomIntInclusive, rollDice} from "#imports";
 
-const { getTableOptions, getTable } = useRandomTableStore();
+const { getTablesOptions, getTable } = useRandomTableStore();
 
 const tableId = ref('parts');
 
-const tableOptions = computed(() => {
-  const rawOptions = getTableOptions();
+const tablesOptions = computed(() => {
+  const rawOptions = getTablesOptions();
   return rawOptions ? [...rawOptions] : undefined;
 });
 
 const table = computed(() => getTable(tableId.value))
-
-const tableHasSubtablesOnly = computed(() => {
-
-  if (typeof table.value !== 'undefined') {
-    const hasSubtablesOnly = table.value.choices
-        .every((choice: string|RandomTableData) => {
-          return typeof choice !== 'string';
-        })
-    return hasSubtablesOnly;
-  }
-  return false;
-})
-
-
-function findChoice(t: RandomTableData, choice: string) {
-  return t.choices.find((c) => {
-    return typeof c !== 'string' ? c.title === choice : c === choice;
-  })
-}
 
 const randomPart = ref('');
 
@@ -73,30 +54,27 @@ function generateRandomPart() {
     const t = table.value;
     const parts = [] as string[];
     if (includeInPart('location')) {
-      const locations = findChoice(t, 'Locations');
+      const locations = t.findChoice('Locations');
       if (typeof locations === 'object') {
-        const roll = getRandomIntInclusive(1, locations.choices.length-1 )
-        const location = locations.choices[roll];
+        const location = locations.randomChoice();
         if (typeof location === 'string') {
           parts.push(location);
         }
       }
     }
     if (includeInPart('adjective')) {
-      const adjectives = findChoice(t, 'Adjectives');
+      const adjectives = t.findChoice('Adjectives');
       if (typeof adjectives === 'object') {
-        const roll = getRandomIntInclusive(1, adjectives.choices.length - 1)
-        const adjective = adjectives.choices[roll];
+        const adjective = adjectives.randomChoice();
         if (typeof adjective === 'string') {
           parts.push(adjective);
         }
       }
     }
     if (includeInPart('noun')) {
-      const nouns = findChoice(t, 'Nouns');
+      const nouns = t.findChoice('Nouns');
       if (typeof nouns === 'object') {
-        const roll = getRandomIntInclusive(1, nouns.choices.length - 1)
-        const noun = nouns.choices[roll];
+        const noun = nouns.randomChoice();
         if (typeof noun === 'string') {
           parts.push(noun);
         }
@@ -117,7 +95,7 @@ function generateRandomPart() {
       <div class="action-container">
         <select name="random-tables" v-model="tableId" >
           <option
-              v-for="({ id, title }) in tableOptions"
+              v-for="({ id, title }) in tablesOptions"
               :key="id"
               :value="id"
               :selected="id === tableId"
@@ -138,20 +116,7 @@ function generateRandomPart() {
         </template>
       </div>
       <section v-if="table" class="random-table" :class="table.id">
-        <h2>{{table.title}}</h2>
-        <ul class="table-choices">
-          <li class="table-choice sub-table" v-for="choice of table.choices">
-            <template v-if="choice instanceof Object" >
-              <h3>{{ choice.title }}</h3>
-              <ul class="sub-table-choices">
-                <li v-for="subChoice of choice.choices">
-                  {{ subChoice }}
-                </li>
-              </ul>
-            </template>
-            <template v-else>{{ choice }}</template>
-          </li>
-        </ul>
+        <RandomTable :table="table" />
       </section>
       <p v-else>No table to display.</p>
     </main>
@@ -159,26 +124,6 @@ function generateRandomPart() {
 </template>
 
 <style scoped>
-
-.random-table .table-choices {
-  display: grid;
-  grid-template-columns: 1fr 2fr;
-
-  li {
-    display: grid;
-    grid-template-columns: subgrid;
-    grid-column: 1 / -1;
-  }
-
-  li.sub-table {
-
-    h3 {
-      grid-column: 1 / -1;
-    }
-
-  }
-
-}
 
 .action-container {
   display: grid;

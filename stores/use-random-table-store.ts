@@ -2,8 +2,9 @@
 import randomPartsTable from "~/data/tables/parts.json";
 import type {RandomTableData} from "~/types/TableTypes";
 import {isRandomTableData} from "~/utils/import-validator";
+import {RandomTable} from "~/models/RandomTable";
 
-let tables = undefined as undefined | Map<string, RandomTableData>;
+let tables = undefined as undefined | Map<string, RandomTable>;
 
 export function useRandomTableStore() {
 
@@ -24,9 +25,9 @@ export function useRandomTableStore() {
       throw new Error("trialTable is not in valid format.");
     }
 
-    tables = new Map<string, RandomTableData>([
-        [randomPartsTable.id, randomPartsTable],
-        ['trial', trialTable]
+    tables = new Map<string, RandomTable>([
+        [randomPartsTable.id, new RandomTable(randomPartsTable)],
+        ['trial', new RandomTable(trialTable)],
     ]);
   }
 
@@ -42,13 +43,12 @@ export function useRandomTableStore() {
     }
   }
 
-  function getTableOptions() {
+  function getTablesOptions() {
     if (typeof tables !== "undefined") {
-      console.log('getTableOptions() tables: ', tables);
       return tables.entries().map(([tableId, table]) => {
         return {id: tableId, title: table.title}
       })
     }
   }
-  return { getTable, getTableOptions }
+  return { getTable, getTablesOptions }
 }
