@@ -1,28 +1,62 @@
 <script setup lang="ts">
 
-import type {RandomTableData} from "~/types/TableTypes";
+import type {RandomTableModel} from "~/models/RandomTableModel";
 
-const { headerLevel = 2 } = defineProps<{
-  table: RandomTableData,
+const props = defineProps<{
+  table: RandomTableModel,
   headerLevel?: number
 }>()
 
-const headerTag = computed(() => `h${headerLevel}`)
+const headerLevelC = computed(() => { return typeof props.headerLevel === "undefined" ? 2 : props.headerLevel })
 
+const headerTag = computed(() => `h${headerLevelC.value}`)
+
+const randomString = ref(undefined as undefined | string);
+
+function generateRandom(t: RandomTableModel) {
+  const choices = t.randomChoice();
+  console.log('choices: ', choices)
+  const choiceString = t.choiceToString(choices!);
+  console.log('choiceString: ', choiceString)
+  const allRandomStringsOnPage = document.querySelectorAll<HTMLElement>('.random-string');
+  if (allRandomStringsOnPage) {
+    for (const el of allRandomStringsOnPage) {
+      el.innerHTML = '';
+    }
+  }
+  randomString.value = choiceString;
+}
 </script>
 
 <template>
-  <div v-if="table" class="table-container">
+  <div v-if="table" class="table-container" :class="(headerLevelC < 3 ? 'table-main' : '')">
     <component :is="headerTag" class="title">
+      <AccordionButton v-if="headerLevelC > 2" class="accordion-button" :target-element="`.table-id-${table.id}-${headerLevelC}`" :start-accordion-open="false" />
       {{table.title}}
-      <AccordionButton v-if="headerLevel > 2" :target-element="`.table-id-${table.id}-${headerLevel}`" :start-accordion-open="false" />
+      <span class="random-string" :data-table-id="table.id">{{ randomString ? `: ${randomString}` : '' }}</span>
     </component>
-    <ul class="table-choices" :class="`table-id-${table.id}-${headerLevel}`">
-      <li class="table-choice sub-table" v-for="choice of table.choices">
+    <div v-if="headerLevelC > 2" class="table-actions">
+      <Icon name="material-symbols:casino" class="random-button"
+            @click="generateRandom(table)"
+      />
+    </div>
+    <div v-if="headerLevelC <= 2" class="table-actions">
+      <Icon name="material-symbols:casino" class="random-button"
+            @click="generateRandom(table)"
+      />
+    </div>
+    <ul class="table-choices" :class="`table-id-${table.id}-${headerLevelC}`">
+      <li v-if="table.diceExpression" class="table-choice-header">
+        <div>{{ table.diceExpression }}</div>
+      </li>
+      <li class="table-choice sub-table" v-for="({choice, label}) of table.choiceWithLabel()">
+        <div class="label">{{ label }}</div>
         <template v-if="choice instanceof Object" >
-          <RandomTable :table="choice" :headerLevel="headerLevel+1" />
+          <RandomTable :table="choice" :headerLevel="headerLevelC+1" class="choice-table"/>
         </template>
-        <template v-else>{{ choice }}</template>
+        <div v-else class="choice">
+          {{ choice }}
+        </div>
       </li>
     </ul>
   </div>
@@ -30,25 +64,104 @@ const headerTag = computed(() => `h${headerLevel}`)
 
 <style scoped>
 
-.table-container .table-choices {
+.table-container {
+
   display: grid;
-  grid-template-columns: 3rem max-content;
+  width: 75cqw;
+  grid-template-columns: 1fr     6fr     5rem;
+  grid-template-areas:  "title   title   actions"
+                        "choices choices choices";
+  justify-content: start;
 
   .title {
-    grid-column: 1 / -1;
+    grid-area: title;
     display: flex;
-    justify-content: start;
-    align-items: center;
 
-    :last-child {
-      margin-left: 1rem;
+    .accordion-button {
+      margin-right: 0.75rem;
+      font-size: 0.8rem;
+      position: relative;
+      top: .25rem;
+      width: 1.25rem;
+    }
+
+    .random-string {
+      margin-left: 0;
     }
   }
 
-  li {
+  .table-actions {
+    grid-area: actions;
+    display: flex;
+    justify-content: flex-end;
+
+    .random-button {
+      font-size: 1.5rem;
+      cursor: pointer;
+      position: relative;
+      margin-right: 1rem;
+      top: .25rem;
+
+      &:hover {
+        font-size: 1.65rem;
+      }
+    }
+
+  }
+
+  ul.table-choices {
+    grid-area: choices;
+
+    list-style: none;
+    padding: 0;
+
     display: grid;
-    grid-column: 2 / -1;
     grid-template-columns: subgrid;
+    grid-template-areas: "label title   actions"
+                         ".     choices choices";
+
+    > li {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: subgrid;
+      grid-template-areas: "label title   actions"
+                         ".     choices choices";
+
+      > .label {
+        grid-area: label;
+        text-align: center;
+        border: 1px solid purple;
+      }
+      > .choice {
+        grid-area: choices;
+      }
+
+      > .choice-table {
+        grid-area: choices;
+        grid-template-columns: subgrid;
+        grid-template-areas: ". title   actions"
+                             ". choices choices";
+        > .label {
+          grid-area: label;
+          text-align: center;
+          border: 1px solid red;
+        }
+        > .choice {
+          grid-area: choices;
+        }
+      }
+    }
+
+    li.table-choice-header {
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
+
+      > *:first-child {
+        grid-area: label;
+        font-weight: bold;
+        text-align: center;
+      }
+    }
   }
 
 }

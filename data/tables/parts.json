@@ -9,13 +9,34 @@
       "id": "locations",
       "title": "Locations",
       "choices": [
-        "aft",
-        "fore",
+        "ventral",
         "forward",
-        "port",
+        {
+          "type": "table",
+          "schemaVersion": "1",
+          "id": "parts-locations-deck",
+          "title": "Decks",
+          "choices": [
+            "deck 1",
+            "deck 2",
+            "deck 3",
+            "deck 4",
+            "bridge deck",
+            "engineering deck",
+            "life support deck",
+            "crew deck",
+            "passenger deck",
+            "officer deck"
+          ]
+        },
         "starboard",
+        "aft",
         "primary",
-        "secondary"
+        "secondary",
+        "port",
+        "tertiary",
+        "fore",
+        "dorsal"
       ]
     },
     {

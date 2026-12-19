@@ -1,13 +1,13 @@
 
 import randomPartsTable from "~/data/tables/parts.json";
-import type {RandomTableData} from "~/types/TableTypes";
 import {isRandomTableData} from "~/utils/import-validator";
-import {RandomTable} from "~/models/RandomTable";
+import {RandomTableModel} from "~/models/RandomTableModel";
 
-let tables = undefined as undefined | Map<string, RandomTable>;
+let tables = undefined as undefined | Map<string, RandomTableModel>;
 
 export function useRandomTableStore() {
 
+  /** TODO: Walk the data/tables directory for JSON files that match RandomTableData */
   if (typeof tables === "undefined") {
     if (! isRandomTableData(randomPartsTable)) {
       throw new Error("randomPartsTable is not in valid format.");
@@ -25,9 +25,9 @@ export function useRandomTableStore() {
       throw new Error("trialTable is not in valid format.");
     }
 
-    tables = new Map<string, RandomTable>([
-        [randomPartsTable.id, new RandomTable(randomPartsTable)],
-        ['trial', new RandomTable(trialTable)],
+    tables = new Map<string, RandomTableModel>([
+        [randomPartsTable.id, new RandomTableModel(randomPartsTable)],
+        ['trial', new RandomTableModel(trialTable)],
     ]);
   }
 

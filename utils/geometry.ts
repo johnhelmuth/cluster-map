@@ -179,4 +179,44 @@ export function getQuadrant(pos: PointType, viewBox: ViewBoxType): 1 | 2 | 3 | 4
   return quadrant;
 }
 
+export function permute<T>(elements: T[]):T[][] {
+  let result = [] as T[][];
+  if (elements.length === 0) return [];
+  if (elements.length === 1) return [elements];
+
+  for (let i = 0; i < elements.length; i++) {
+    const currentEl = elements[i] as T;
+    const remainingEls = elements.slice(0, i).concat(elements.slice(i + 1));
+    const remainingElsPermuted = permute(remainingEls);
+    for (const nextPermuted of remainingElsPermuted) {
+      const permutedRemaining = [currentEl].concat(nextPermuted);
+      result.push(permutedRemaining);
+    }
+  }
+  return result;
+}
+
+function combineUtil<T>(res: T[][], temp: T[], elements: T[], n: number, start: number, k: number)
+{
+  if (k === 0) {
+    // Store the current combination
+    res.push([...temp ]);
+    return res;
+  }
+
+  // Try each element from 'start' to 'n'
+  for (let i = start; i < n; ++i) {
+    // Add element to current combination
+    temp.push(elements[i]!);
+    // Recur to build the combination
+    combineUtil(res, temp, elements, n, i + 1, k - 1);
+    temp.pop();
+  }
+  return res;
+}
+
+
+export function combinations<T>(elements: T[], k: number): T[][] {
+  return combineUtil([], [], elements, elements.length,0, k);
+}
 export { intersectBezierLine, type LineType, type BezierCubicLineType };
