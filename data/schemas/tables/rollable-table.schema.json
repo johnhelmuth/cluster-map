@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://in-dire-straits.space/data/schemas/tables/table.schema.json",
+  "$id": "https://in-dire-straits.space/data/schemas/tables/rollable-table.schema.json",
   "$defs": {
     "Table": {
       "title": "Rollable Table",
@@ -8,9 +8,9 @@
       "type": "object",
       "properties": {
         "type": {
-          "description": "The type of thingy the data describes, 'table'.",
+          "description": "The type of thingy the data describes, 'rollable-table'.",
           "type": "string",
-          "const": "table"
+          "const": "rollable-table"
         },
         "schemaVersion": {
           "description": "The version of the schema for the data.",

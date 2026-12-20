@@ -1,9 +1,9 @@
 <script setup lang="ts">
 
-import type {RandomTableModel} from "~/models/RandomTableModel";
+import type {RollableTableModel} from "~/models/RollableTableModel";
 
 const props = defineProps<{
-  tables:Array<RandomTableModel>,
+  tables:Array<RollableTableModel>,
 }>();
 
 </script>

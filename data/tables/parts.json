@@ -1,18 +1,20 @@
 {
   "schemaVersion": "1",
-  "type": "table",
+  "type": "rollable-table",
   "id": "parts",
   "title": "Part name generator",
   "description": "Use this table to generate the name of a part for a spaceship.",
   "choices": [
     {
+      "type": "rollable-table",
+      "schemaVersion": "1",
       "id": "locations",
       "title": "Locations",
       "choices": [
         "ventral",
         "forward",
         {
-          "type": "table",
+          "type": "rollable-table",
           "schemaVersion": "1",
           "id": "decks",
           "title": "Decks",
@@ -40,6 +42,8 @@
       ]
     },
     {
+      "type": "rollable-table",
+      "schemaVersion": "1",
       "id": "adjectives",
       "title": "Adjectives",
       "choices": [
@@ -82,6 +86,8 @@
       ]
     },
     {
+      "type": "rollable-table",
+      "schemaVersion": "1",
       "id": "nouns",
       "title": "Nouns",
       "choices": [

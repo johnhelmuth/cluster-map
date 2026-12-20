@@ -1,19 +1,19 @@
 
 import randomPartsTable from "~/data/tables/parts.json";
-import {isRandomTableData} from "~/utils/import-validator";
-import {RandomTableModel} from "~/models/RandomTableModel";
+import {isRollableTableData} from "~/utils/import-validator";
+import {RollableTableModel} from "~/models/RollableTableModel";
 
-let tables = (new Map<string, RandomTableModel>());
+let tables = (new Map<string, RollableTableModel>());
 
-export function useRandomTableStore() {
+export function useRollableTableStore() {
 
-  /** TODO: Walk the data/tables directory for JSON files that match RandomTableData */
+  /** TODO: Walk the data/tables directory for JSON files that match RollableTableData */
   if (tables.size === 0) {
-    if (! isRandomTableData(randomPartsTable)) {
+    if (! isRollableTableData(randomPartsTable)) {
       throw new Error("randomPartsTable is not in valid format.");
     }
     const trialTable = {
-      type: "table",
+      type: "rollable-table",
       schemaVersion: "1",
       id: "trial",
       title: "Trial table",
@@ -21,12 +21,12 @@ export function useRandomTableStore() {
         "a", "b", "c"
       ]
     };
-    if (! isRandomTableData(trialTable)) {
+    if (! isRollableTableData(trialTable)) {
       throw new Error("trialTable is not in valid format.");
     }
 
-    tables.set(randomPartsTable.id, new RandomTableModel(randomPartsTable));
-    tables.set('trial', new RandomTableModel(trialTable));
+    tables.set(randomPartsTable.id, new RollableTableModel(randomPartsTable));
+    tables.set('trial', new RollableTableModel(trialTable));
   }
 
   function getTable(tableName?: string) {

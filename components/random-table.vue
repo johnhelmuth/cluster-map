@@ -1,9 +1,9 @@
 <script setup lang="ts">
 
-import type {RandomTableModel} from "~/models/RandomTableModel";
+import type {RollableTableModel} from "~/models/RollableTableModel";
 
 const props = defineProps<{
-  table: RandomTableModel,
+  table: RollableTableModel,
   headerLevel?: number
 }>()
 
@@ -13,7 +13,7 @@ const headerTag = computed(() => `h${headerLevelC.value}`)
 
 const randomStringMap = ref(new Map<string, string>());
 
-function generateRandom(t: RandomTableModel) {
+function generateRandom(t: RollableTableModel) {
   const choices = t.randomChoice();
   const choiceString = t.choiceToString(choices!);
   for (const [id] of randomStringMap.value) {

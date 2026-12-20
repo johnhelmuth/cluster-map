@@ -8,10 +8,10 @@ import clustersSchema from '~/data/schemas/clusters/clusters.schema.json';
 import characterSchema from '~/data/schemas/characters/character.schema.json';
 import stuntSchema from '~/data/schemas/characters/stunt.schema.json';
 import userPreferencesSchema from '~/data/schemas/user-preferences.schema.json';
-import randomTableSchema from '~/data/schemas/tables/random-table.schema.json';
+import rollableTableSchema from '~/data/schemas/tables/rollable-table.schema.json';
 import type { CharacterData } from '~/types/character/CharacterTypes';
 import type {UserPreferencesData} from "~/composables/use-user-preferences";
-import type {RandomTableData} from "~/types/TableTypes";
+import type {RollableTableData} from "~/types/TableTypes";
 
 export function getParseClusters() : Parse {
   const parse = parser(clustersSchema, {
@@ -42,10 +42,10 @@ export function parseAsCharacterData(data: any): data is CharacterData {
   return !! parseResults?.valid;
 }
 
-export const parseRandomTable = parser(randomTableSchema, { mode: "lax", includeErrors: true });
+export const parseRollableTableData = parser(rollableTableSchema, { mode: "lax", includeErrors: true });
 
-export function isRandomTableData(data: any): data is RandomTableData {
-  const parseResults = parseRandomTable(JSON.stringify(data));
+export function isRollableTableData(data: any): data is RollableTableData {
+  const parseResults = parseRollableTableData(JSON.stringify(data));
   if (! parseResults?.valid) {
     console.warn('Invalid character. parseResults: ', parseResults);
   }

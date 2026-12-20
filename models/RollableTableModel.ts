@@ -1,4 +1,4 @@
-import type {RandomTableData} from "~/types/TableTypes";
+import type {RollableTableData} from "~/types/TableTypes";
 import {getRandomIntInclusive} from "~/utils/cluster-generator";
 
 export type RandomChoiceTree = {
@@ -14,17 +14,17 @@ export interface TableMetadata {
   concatTablePermutations?: string[][];
 }
 
-export class RandomTableModel {
+export class RollableTableModel {
 
   type = "table" as const;
   schemaVersion = "1" as const;
   id: string;
   title: string;
   description: string;
-  choices: Array<string | RandomTableModel>;
+  choices: Array<string | RollableTableModel>;
   meta = {} as TableMetadata;
 
-  constructor(data: RandomTableData, parentPath?: string) {
+  constructor(data: RollableTableData, parentPath?: string) {
     this.id = data.id;
     this.title = data.title;
     this.description = data.description;
@@ -32,12 +32,12 @@ export class RandomTableModel {
     this.choices = this.hydrateChoices(data.choices);
   }
 
-  hydrateChoices(choices: Array<string | RandomTableData>) {
+  hydrateChoices(choices: Array<string | RollableTableData>) {
     return choices.map((choice) => {
       if (typeof choice === 'string') {
         return choice;
       } else {
-        return new RandomTableModel(choice, this.parentPath ? this.parentPath + '/' + this.id : this.id);
+        return new RollableTableModel(choice, this.parentPath ? this.parentPath + '/' + this.id : this.id);
       }
     });
   }
@@ -67,9 +67,9 @@ export class RandomTableModel {
   }
 
   get children() {
-    let kinder = [] as RandomTableModel[];
+    let kinder = [] as RollableTableModel[];
     for (const choice of this.choices) {
-      if (choice instanceof RandomTableModel) {
+      if (choice instanceof RollableTableModel) {
         kinder.push(choice)
       }
     }
@@ -94,12 +94,12 @@ export class RandomTableModel {
     return this.urlPath.split('/');
   }
 
-  findTableByPath(tablePath: string): undefined | RandomTableModel {
+  findTableByPath(tablePath: string): undefined | RollableTableModel {
     const pathSegments = tablePath.split('/');
     const choiceTableId = pathSegments.shift();
     if (choiceTableId) {
       const choiceTable = this.findChoiceTableByID(choiceTableId);
-      if (choiceTable instanceof RandomTableModel) {
+      if (choiceTable instanceof RollableTableModel) {
         if (pathSegments.length == 0) {
           return choiceTable;
         }
@@ -126,7 +126,7 @@ export class RandomTableModel {
   concatTablePermutations() {
     if (this.isConcatTable && typeof this.meta.concatTablePermutations === 'undefined') {
       const perms = [] as string[][];
-      const choiceProps = this.choices.map((c) => c instanceof RandomTableModel ? c.id : c);
+      const choiceProps = this.choices.map((c) => c instanceof RollableTableModel ? c.id : c);
       const thisPerms = permute<string>(choiceProps)
       perms.push(...thisPerms)
       for (let l = this.choices.length-1; l > 0; l--) {
@@ -185,7 +185,7 @@ export class RandomTableModel {
 
   findChoiceTableByID(id: string) {
     return this.choices.find((c) => {
-      return c instanceof RandomTableModel && c.id === id;
+      return c instanceof RollableTableModel && c.id === id;
     })
   }
 
@@ -221,7 +221,7 @@ export class RandomTableModel {
         // a list of lists. (et cetera.)
         const choices = {} as RandomChoiceTree;
         for (const choice of this.choices) {
-          const rt = choice as RandomTableModel;
+          const rt = choice as RollableTableModel;
           const c = rt.randomChoice();
           if (typeof c !== 'undefined') {
             choices[rt.id] = c;
@@ -265,7 +265,7 @@ export class RandomTableModel {
   }
 
   depth(d = 1): number {
-    return this.choices.reduce((d: number, c: string | RandomTableModel) => {
+    return this.choices.reduce((d: number, c: string | RollableTableModel) => {
       if (typeof c === 'string') {
         return d;
       } else {

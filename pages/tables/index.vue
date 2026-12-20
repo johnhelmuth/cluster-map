@@ -1,8 +1,8 @@
 <script setup lang="ts">
 
-import {useRandomTableStore} from "~/stores/use-random-table-store";
+import {useRollableTableStore} from "~/stores/use-rollable-table-store";
 
-const {getTables} = useRandomTableStore();
+const {getTables} = useRollableTableStore();
 
 const tables = computed(() => getTables());
 
