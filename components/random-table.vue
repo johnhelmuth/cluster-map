@@ -11,54 +11,93 @@ const headerLevelC = computed(() => { return typeof props.headerLevel === "undef
 
 const headerTag = computed(() => `h${headerLevelC.value}`)
 
-const randomString = ref(undefined as undefined | string);
+const randomStringMap = ref(new Map<string, string>());
 
 function generateRandom(t: RandomTableModel) {
   const choices = t.randomChoice();
-  console.log('choices: ', choices)
   const choiceString = t.choiceToString(choices!);
-  console.log('choiceString: ', choiceString)
-  const allRandomStringsOnPage = document.querySelectorAll<HTMLElement>('.random-string');
-  if (allRandomStringsOnPage) {
-    for (const el of allRandomStringsOnPage) {
-      el.innerHTML = '';
-    }
+  for (const [id] of randomStringMap.value) {
+    randomStringMap.value.delete(id);
   }
-  randomString.value = choiceString;
+  randomStringMap.value.set(t.id, choiceString);
 }
 </script>
 
 <template>
   <div v-if="table" class="table-container" :class="(headerLevelC < 3 ? 'table-main' : '')">
     <component :is="headerTag" class="title">
-      <AccordionButton v-if="headerLevelC > 2" class="accordion-button" :target-element="`.table-id-${table.id}-${headerLevelC}`" :start-accordion-open="false" />
       {{table.title}}
-      <span class="random-string" :data-table-id="table.id">{{ randomString ? `: ${randomString}` : '' }}</span>
+      <span class="random-string" :data-table-id="table.id">{{
+          randomStringMap.has(table.id) ? `: ${randomStringMap.get(table.id)}` : ''
+        }}</span>
     </component>
-    <div v-if="headerLevelC > 2" class="table-actions">
+    <div class="table-actions">
       <Icon name="material-symbols:casino" class="random-button"
             @click="generateRandom(table)"
       />
     </div>
-    <div v-if="headerLevelC <= 2" class="table-actions">
-      <Icon name="material-symbols:casino" class="random-button"
-            @click="generateRandom(table)"
-      />
-    </div>
-    <ul class="table-choices" :class="`table-id-${table.id}-${headerLevelC}`">
-      <li v-if="table.diceExpression" class="table-choice-header">
-        <div>{{ table.diceExpression }}</div>
-      </li>
-      <li class="table-choice sub-table" v-for="({choice, label}) of table.choiceWithLabel()">
-        <div class="label">{{ label }}</div>
-        <template v-if="choice instanceof Object" >
-          <RandomTable :table="choice" :headerLevel="headerLevelC+1" class="choice-table"/>
+    <table class="table-choices" :class="`table-id-${table.id}-${headerLevelC}`">
+      <thead v-if="table.diceExpression" class="table-choice-header">
+        <tr>
+          <th>{{ table.diceExpression}} <!-- Label --></th>
+        </tr>
+      </thead>
+      <tbody>
+        <template v-for="({choice, label}) of table.choiceWithLabel()">
+          <template v-if="choice instanceof Object">
+            <tr class="table-choice-row" >
+              <td class="label">{{ label }}</td>
+              <td class="sub-table-choice-title" colspan="2">
+                <NuxtLink :to="{ name: 'tables-slug', params: {slug: choice.urlPathSegments }}">
+                  {{ choice.title }}
+                </NuxtLink>
+                <span class="random-string" :data-table-id="choice.id">{{
+                    randomStringMap.has(choice.id) ? `: ${randomStringMap.get(choice.id)}` : ''
+                  }}</span>
+              </td>
+              <td>
+                <Icon name="material-symbols:casino" class="random-button"
+                      @click="generateRandom(choice)"/>
+              </td>
+            </tr>
+            <tr v-if="choice.diceExpression" class="sub-table-choice-header">
+              <th></th>
+              <th>{{ choice.diceExpression }}</th>
+            </tr>
+            <tr v-for="({ choice: subChoice, label: subLabel }) of choice.choiceWithLabel()"
+                class="sub-table-choice-row"
+            >
+              <td></td>
+              <td class="sub-label">{{ subLabel }}</td>
+              <template v-if="subChoice instanceof Object">
+                <td class="sub-table-sub-table">
+                  <NuxtLink :to="{ name: 'tables-slug', params: {slug: subChoice.urlPathSegments }}">{{
+                      subChoice.title
+                    }}
+                  </NuxtLink>
+                  <span class="random-string" :data-table-id="subChoice.id">{{
+                      randomStringMap.has(subChoice.id) ? `: ${randomStringMap.get(subChoice.id)}` : ''
+                    }}</span>
+                </td>
+                <td>
+                  <Icon name="material-symbols:casino" class="random-button"
+                        @click="generateRandom(subChoice)"/>
+                </td>
+              </template>
+              <template v-else>
+                <td colspan="2" class="simple-sub-choice">{{ subChoice }}</td>
+              </template>
+            </tr>
+          </template>
+          <template v-else>
+            <tr class="table-choice-row" >
+              <td class="label">{{ label }}</td>
+              <td class="simple-choice" colspan="3">{{ choice }}</td>
+            </tr>
+          </template>
         </template>
-        <div v-else class="choice">
-          {{ choice }}
-        </div>
-      </li>
-    </ul>
+      </tbody>
+    </table>
   </div>
 </template>
 
@@ -67,102 +106,50 @@ function generateRandom(t: RandomTableModel) {
 .table-container {
 
   display: grid;
-  width: 75cqw;
-  grid-template-columns: 1fr     6fr     5rem;
-  grid-template-areas:  "title   title   actions"
-                        "choices choices choices";
-  justify-content: start;
+  grid-template-columns: 2rem minmax(1fr, min-content) minmax(1fr, min-content) min-content;
+  grid-template-areas: "header header header actions"
+                       "table  table  table  table";
 
-  .title {
-    grid-area: title;
-    display: flex;
-
-    .accordion-button {
-      margin-right: 0.75rem;
-      font-size: 0.8rem;
-      position: relative;
-      top: .25rem;
-      width: 1.25rem;
-    }
-
-    .random-string {
-      margin-left: 0;
-    }
+  h2,h3 {
+    grid-area: header;
   }
 
-  .table-actions {
+  div.table-actions {
     grid-area: actions;
-    display: flex;
-    justify-content: flex-end;
-
-    .random-button {
-      font-size: 1.5rem;
-      cursor: pointer;
-      position: relative;
-      margin-right: 1rem;
-      top: .25rem;
-
-      &:hover {
-        font-size: 1.65rem;
-      }
-    }
-
   }
 
-  ul.table-choices {
-    grid-area: choices;
+  table {
+    grid-area: table;
+    table-layout: fixed;
+    width: 90%;
+    margin: 10px auto;
+    border-collapse: collapse;
+  }
 
-    list-style: none;
-    padding: 0;
-
-    display: grid;
-    grid-template-columns: subgrid;
-    grid-template-areas: "label title   actions"
-                         ".     choices choices";
-
-    > li {
-      grid-column: 1 / -1;
-      display: grid;
-      grid-template-columns: subgrid;
-      grid-template-areas: "label title   actions"
-                         ".     choices choices";
-
-      > .label {
-        grid-area: label;
-        text-align: center;
-        border: 1px solid purple;
-      }
-      > .choice {
-        grid-area: choices;
-      }
-
-      > .choice-table {
-        grid-area: choices;
-        grid-template-columns: subgrid;
-        grid-template-areas: ". title   actions"
-                             ". choices choices";
-        > .label {
-          grid-area: label;
-          text-align: center;
-          border: 1px solid red;
-        }
-        > .choice {
-          grid-area: choices;
-        }
-      }
+  tr.table-choice-header,
+  tr.table-choice-row {
+    & > :nth-child(1) {
+      text-align: center;
+      width: 10%;
     }
-
-    li.table-choice-header {
-      grid-column: 1 / -1;
-      grid-template-columns: subgrid;
-
-      > *:first-child {
-        grid-area: label;
-        font-weight: bold;
-        text-align: center;
-      }
+  }
+  tr.sub-table-choice-header,
+  tr.sub-table-choice-row {
+    & > :nth-child(2) {
+      text-align: center;
     }
   }
 
+  th,
+  td {
+    vertical-align: top;
+    padding: 0.6rem;
+  }
+
+  .table-choice-header, .sub-table-choice-header {
+    th {
+      font-weight: bold;
+    }
+  }
 }
 </style>

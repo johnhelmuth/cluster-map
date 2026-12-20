@@ -1,0 +1,46 @@
+<script setup lang="ts">
+
+import {useRandomTableStore} from "~/stores/use-random-table-store";
+
+const route = useRoute()
+
+const {getTable} = useRandomTableStore();
+
+const table = computed(() => {
+  if (route.params && route.params.slug && route.params.slug.length > 0) {
+    const topTableName = route.params.slug[0];
+    if (topTableName) {
+      const topTable = getTable(topTableName);
+      if (topTable) {
+        const pathSegments = route.params.slug.slice(1);
+        if (typeof pathSegments !== 'string' && pathSegments.length > 0) {
+          return topTable.findTableByPath(pathSegments.join('/'));
+        }
+        return topTable;
+      }
+    }
+  }
+})
+
+const pageTitle = computed(() => {
+  if (typeof table.value !== 'undefined') {
+    return `Rollabel Table "${table.value.title}"`
+  }
+  return `Rollable Table Unknown`;
+})
+
+</script>
+
+<template>
+
+  <InfoPage :page_title="pageTitle">
+    <main>
+      <RandomTable v-if="table" :table="table"/>
+      <p v-else>No table to display.</p>
+    </main>
+  </InfoPage>
+</template>
+
+<style scoped>
+
+</style>

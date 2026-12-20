@@ -31,6 +31,7 @@ useSeoMeta({
         <NuxtLink to="/search">Search</NuxtLink>
         <NuxtLink to="/maps">Maps</NuxtLink>
         <NuxtLink to="/clusters">Clusters</NuxtLink>
+        <NuxtLink to="/tables">Rollable Tables</NuxtLink>
         <NuxtLink to="/news">Site news</NuxtLink>
         <NuxtLink to="/settings">Settings</NuxtLink>
         <NuxtLink to="/about">About</NuxtLink>

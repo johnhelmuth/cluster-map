@@ -8,6 +8,7 @@ export type RandomChoiceTree = {
 export type RandomChoices = string | RandomChoiceTree;
 
 export interface TableMetadata {
+  parentPath?: string;
   concatTable?: boolean;
   diceExpression?: string;
   concatTablePermutations?: string[][];
@@ -23,10 +24,11 @@ export class RandomTableModel {
   choices: Array<string | RandomTableModel>;
   meta = {} as TableMetadata;
 
-  constructor(data: RandomTableData) {
+  constructor(data: RandomTableData, parentPath?: string) {
     this.id = data.id;
     this.title = data.title;
     this.description = data.description;
+    this.meta.parentPath = parentPath;
     this.choices = this.hydrateChoices(data.choices);
   }
 
@@ -35,7 +37,7 @@ export class RandomTableModel {
       if (typeof choice === 'string') {
         return choice;
       } else {
-        return new RandomTableModel(choice);
+        return new RandomTableModel(choice, this.parentPath ? this.parentPath + '/' + this.id : this.id);
       }
     });
   }
@@ -64,23 +66,46 @@ export class RandomTableModel {
     return this.meta.concatTable;
   }
 
-  findTableByPath(tablePath: string) {
-    const pathSegments = tablePath.split('/');
-    let table = undefined as undefined | RandomTableModel;
-
-    for (const pathSegment of pathSegments) {
-      const choice = this.findChoice(pathSegment);
-      if (typeof choice !== 'undefined') {
-        if (choice instanceof RandomTableModel) {
-          table = choice;
-        } else { // choice is a string, invalid table path
-          return undefined;
-        }
-      } else { // choice isn't in current table, invalid table path
-        return undefined;
+  get children() {
+    let kinder = [] as RandomTableModel[];
+    for (const choice of this.choices) {
+      if (choice instanceof RandomTableModel) {
+        kinder.push(choice)
       }
     }
-    return table;
+    if (kinder.length > 0) {
+      return kinder;
+    }
+  }
+
+  get parentPath() {
+    return this.meta.parentPath;
+  }
+
+  get urlPath() {
+    const pathComponents = [this.id];
+    if (this.meta.parentPath) {
+      pathComponents.unshift(this.meta.parentPath);
+    }
+    return pathComponents.join('/');
+  }
+
+  get urlPathSegments() {
+    return this.urlPath.split('/');
+  }
+
+  findTableByPath(tablePath: string): undefined | RandomTableModel {
+    const pathSegments = tablePath.split('/');
+    const choiceTableId = pathSegments.shift();
+    if (choiceTableId) {
+      const choiceTable = this.findChoiceTableByID(choiceTableId);
+      if (choiceTable instanceof RandomTableModel) {
+        if (pathSegments.length == 0) {
+          return choiceTable;
+        }
+        return choiceTable.findTableByPath(pathSegments.join('/'));
+      }
+    }
   }
 
   /**
@@ -152,8 +177,15 @@ export class RandomTableModel {
   }
 
   findChoice(choice: string) {
+    const lcChoice = choice.toLowerCase();
     return this.choices.find((c) => {
-      return typeof c !== 'string' ? c.title === choice : c === choice;
+      return typeof c !== 'string' ? c.title.toLowerCase() === lcChoice : c.toLowerCase() === lcChoice;
+    })
+  }
+
+  findChoiceTableByID(id: string) {
+    return this.choices.find((c) => {
+      return c instanceof RandomTableModel && c.id === id;
     })
   }
 
@@ -174,11 +206,10 @@ export class RandomTableModel {
   randomChoice(): RandomChoices | undefined {
     if (this.choices.length > 0) {
       if (! this.isConcatTable) {
-        // Mixed table. Return 1 choice. It might have been a concat table, so it might be a list of choices from that
-        // table.
+        // Mixed table. Return 1 choice. It might have been a concat table, so it might be an item in the list of
+        // choices from that table.
         const roll = this.getRollForTable();
         let choice = this.choices[roll];
-        console.log(`RandomTableModel(${this.title}).randomChoice() roll, choice:`, roll, choice)
         if (typeof choice !== 'undefined') {
           if (typeof choice === 'string') {
             return choice;
@@ -196,7 +227,6 @@ export class RandomTableModel {
             choices[rt.id] = c;
           }
         }
-        console.log('RandomTableModel.randomChoice() (ConcatTable)', choices);
         return choices;
       }
     }
@@ -209,7 +239,6 @@ export class RandomTableModel {
     const permutations = this.concatTablePermutations();
     if (typeof permutations !== 'undefined') {
       const permutation = permutations[getRandomIntInclusive(0, permutations.length-1)];
-      console.log('choiceToString() permutation', permutation)
       if (typeof permutation !== 'undefined') {
         let c2 = {} as { [key: string]: string };
         for (const prop of permutation) {
@@ -219,7 +248,6 @@ export class RandomTableModel {
             c2[prop] = c.toString();
           }
         }
-        console.log('choiceToString() c2', c2)
         return Object.values(c2).join(' ');
       }
     }

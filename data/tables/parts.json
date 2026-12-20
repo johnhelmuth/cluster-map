@@ -14,7 +14,7 @@
         {
           "type": "table",
           "schemaVersion": "1",
-          "id": "parts-locations-deck",
+          "id": "decks",
           "title": "Decks",
           "choices": [
             "deck 1",
