@@ -2,7 +2,7 @@
   "schemaVersion": "1",
   "type": "rollable-table",
   "id": "parts",
-  "title": "Part name generator",
+  "title": "Parts",
   "description": "Use this table to generate the name of a part for a spaceship.",
   "choices": [
     {

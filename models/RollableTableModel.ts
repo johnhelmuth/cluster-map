@@ -23,6 +23,7 @@ export class RollableTableModel {
   description: string;
   choices: Array<string | RollableTableModel>;
   meta = {} as TableMetadata;
+  lastChoice?: RandomChoices;
 
   constructor(data: RollableTableData, parentPath?: string) {
     this.id = data.id;
@@ -108,39 +109,6 @@ export class RollableTableModel {
     }
   }
 
-  /**
-   * Determines possible permutations, in order, of the titles of the concat table choices, to further randomize
-   * a combined random choice.
-   *
-   * For example, a Parts concat table that has "location", "adjective", and "noun" sub-tables, the permutations would
-   * be:
-   *
-   * * location
-   * * adjective
-   * * noun
-   * * location, adjective, noun
-   * * location, adjective
-   * * location, noun
-   * * adjective, noun
-   */
-  concatTablePermutations() {
-    if (this.isConcatTable && typeof this.meta.concatTablePermutations === 'undefined') {
-      const perms = [] as string[][];
-      const choiceProps = this.choices.map((c) => c instanceof RollableTableModel ? c.id : c);
-      const thisPerms = permute<string>(choiceProps)
-      perms.push(...thisPerms)
-      for (let l = this.choices.length-1; l > 0; l--) {
-        const choiceCombinations = combinations<string>(choiceProps, l);
-        for (const combo of choiceCombinations) {
-          const choiceComboPermutations = permute<string>(combo)
-          perms.push(...choiceComboPermutations);
-        }
-      }
-      this.meta.concatTablePermutations = perms;
-    }
-    return this.meta.concatTablePermutations;
-  }
-
   get diceExpression() {
     if (typeof this.meta.diceExpression === 'undefined') {
       const diceSides = [2, 4, 6, 8, 10, 12, 20, 100];
@@ -205,6 +173,7 @@ export class RollableTableModel {
    */
   randomChoice(): RandomChoices | undefined {
     if (this.choices.length > 0) {
+      this.resetLastChoice();
       if (! this.isConcatTable) {
         // Mixed table. Return 1 choice. It might have been a concat table, so it might be an item in the list of
         // choices from that table.
@@ -212,9 +181,11 @@ export class RollableTableModel {
         let choice = this.choices[roll];
         if (typeof choice !== 'undefined') {
           if (typeof choice === 'string') {
-            return choice;
+            this.lastChoice = choice;
+          } else {
+            this.lastChoice = choice.randomChoice();
           }
-          return choice.randomChoice();
+          return this.lastChoice;
         }
       } else {
         // Concat table. Will be a list of choices. Some of those choices might have been concat tables, so it might be
@@ -227,29 +198,22 @@ export class RollableTableModel {
             choices[rt.id] = c;
           }
         }
-        return choices;
+        this.lastChoice = choices;
+        return this.lastChoice;
       }
+    }
+  }
+
+  resetLastChoice() {
+    this.lastChoice = undefined;
+    if (this.children && this.children.length > 0) {
+      this.children.forEach(child => child.resetLastChoice());
     }
   }
 
   choiceToString(c: RandomChoices): string {
     if (typeof c === 'string') {
       return c;
-    }
-    const permutations = this.concatTablePermutations();
-    if (typeof permutations !== 'undefined') {
-      const permutation = permutations[getRandomIntInclusive(0, permutations.length-1)];
-      if (typeof permutation !== 'undefined') {
-        let c2 = {} as { [key: string]: string };
-        for (const prop of permutation) {
-          if (typeof c[prop] === 'string') {
-            c2[prop] = c[prop];
-          } else {
-            c2[prop] = c.toString();
-          }
-        }
-        return Object.values(c2).join(' ');
-      }
     }
     return Object.values(c).join(' ');
   }

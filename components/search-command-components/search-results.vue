@@ -5,7 +5,6 @@ import {type SearchResult} from "minisearch";
 const props = defineProps<{
   search: string,
   results: SearchResult[],
-  active?: boolean,
   hasMore?: boolean,
   isEmbedded?: boolean;
 }>();
@@ -19,9 +18,13 @@ const showMoreLink = computed(() => !! props?.hasMore);
     <template v-if="results.length">
       <li v-for="link of results" :key="link.id">
         <div class="search-entry">
-          <NuxtLink :to="link.id" class="search-card">
+          <template v-if="! link.content" >
             <h2>{{ link.title }}</h2>
-            <p>{{ link.content }}</p>
+            <p v-if="link.description">{{ link.description }}</p>
+          </template>
+          <NuxtLink v-else :to="link.id" class="search-card">
+            <h2>{{ link.title }}</h2>
+            <p v-if="link.content">{{ link.content }}</p>
           </NuxtLink>
         </div>
       </li>
@@ -49,29 +52,6 @@ ul:has(.search-entry) {
   text-align: left;
   display: flex;
   flex-direction: column;
-  overflow: auto;
-}
-
-.search-list.embedded {
-  --search-list-width: min(75vw, 50rem);
-  width: var(--search-list-width);
-  max-width: var(--search-list-width);
-  max-height: calc(100vh - 8rem);
-  z-index: var(--layers-search);
-  display: none;
-  background: var(--color-background-lightest);
-  box-shadow: inset -0.2rem -0.2rem 0.2rem grey,
-  inset 0.2rem 0.2rem 0.2rem lightgrey;
-  position: absolute;
-  position-anchor: --search-form-input;
-  right: 3.5rem;
-  right: calc(anchor(right) - 0.5rem);
-  top: 3rem;
-  top: calc(anchor(bottom) + 0.125rem);
-}
-
-.search-list.embedded.active {
-  display: block;
 }
 
 .search-entry {

@@ -11,31 +11,15 @@ const headerLevelC = computed(() => { return typeof props.headerLevel === "undef
 
 const headerTag = computed(() => `h${headerLevelC.value}`)
 
-const randomStringMap = ref(new Map<string, string>());
-
-function generateRandom(t: RollableTableModel) {
-  const choices = t.randomChoice();
-  const choiceString = t.choiceToString(choices!);
-  for (const [id] of randomStringMap.value) {
-    randomStringMap.value.delete(id);
-  }
-  randomStringMap.value.set(t.id, choiceString);
-}
 </script>
 
 <template>
   <div v-if="table" class="table-container" :class="(headerLevelC < 3 ? 'table-main' : '')">
     <component :is="headerTag" class="title">
-      {{table.title}}
-      <span class="random-string" :data-table-id="table.id">{{
-          randomStringMap.has(table.id) ? `: ${randomStringMap.get(table.id)}` : ''
-        }}</span>
+      <span>{{ table.title }}</span>
+      <RandomTableChoice class="random-string" :data-table-id="table.id" :table="table" />
     </component>
-    <div class="table-actions">
-      <Icon name="material-symbols:casino" class="random-button"
-            @click="generateRandom(table)"
-      />
-    </div>
+    <div v-if="table.description" class="table-description">{{ table.description }}</div>
     <table class="table-choices" :class="`table-id-${table.id}-${headerLevelC}`">
       <thead v-if="table.diceExpression" class="table-choice-header">
         <tr>
@@ -51,13 +35,9 @@ function generateRandom(t: RollableTableModel) {
                 <NuxtLink :to="{ name: 'tables-slug', params: {slug: choice.urlPathSegments }}">
                   {{ choice.title }}
                 </NuxtLink>
-                <span class="random-string" :data-table-id="choice.id">{{
-                    randomStringMap.has(choice.id) ? `: ${randomStringMap.get(choice.id)}` : ''
-                  }}</span>
               </td>
               <td>
-                <Icon name="material-symbols:casino" class="random-button"
-                      @click="generateRandom(choice)"/>
+                <RandomTableChoice class="random-string" :data-table-id="choice.id" :table="choice" />
               </td>
             </tr>
             <tr v-if="choice.diceExpression" class="sub-table-choice-header">
@@ -75,13 +55,9 @@ function generateRandom(t: RollableTableModel) {
                       subChoice.title
                     }}
                   </NuxtLink>
-                  <span class="random-string" :data-table-id="subChoice.id">{{
-                      randomStringMap.has(subChoice.id) ? `: ${randomStringMap.get(subChoice.id)}` : ''
-                    }}</span>
                 </td>
                 <td>
-                  <Icon name="material-symbols:casino" class="random-button"
-                        @click="generateRandom(subChoice)"/>
+                  <RandomTableChoice class="random-string" :data-table-id="subChoice.id" :table="subChoice" />
                 </td>
               </template>
               <template v-else>
@@ -107,15 +83,32 @@ function generateRandom(t: RollableTableModel) {
 
   display: grid;
   grid-template-columns: 2rem minmax(1fr, min-content) minmax(1fr, min-content) min-content;
-  grid-template-areas: "header header header actions"
+  grid-template-areas: "header header header header"
+                       "description description description description"
                        "table  table  table  table";
 
   h2,h3 {
     grid-area: header;
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    grid-template-areas: "header choice";
+    span {
+      grid-area: header;
+      font-weight: bolder;
+      margin-bottom: 0.5rem;
+    }
+
+    div.random-string {
+      grid-area: choice;
+      display: grid;
+      grid-template-columns: 3rem 27rem 3rem;
+      justify-items: center;
+      margin-left: 3rem;
+    }
   }
 
-  div.table-actions {
-    grid-area: actions;
+  div.table-description {
+    grid-area: description;
   }
 
   table {
@@ -144,6 +137,14 @@ function generateRandom(t: RollableTableModel) {
   td {
     vertical-align: top;
     padding: 0.6rem;
+
+    div.random-string {
+      grid-area: choice;
+      display: grid;
+      grid-template-columns: 3rem max-content 3rem;
+      justify-items: center;
+      gap: 2rem;
+    }
   }
 
   .table-choice-header, .sub-table-choice-header {

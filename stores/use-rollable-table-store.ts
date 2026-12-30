@@ -2,8 +2,9 @@
 import randomPartsTable from "~/data/tables/parts.json";
 import {isRollableTableData} from "~/utils/import-validator";
 import {RollableTableModel} from "~/models/RollableTableModel";
+import type {SearchResult} from "minisearch";
 
-let tables = (new Map<string, RollableTableModel>());
+let tables = reactive(new Map<string, RollableTableModel>());
 
 export function useRollableTableStore() {
 
@@ -17,6 +18,7 @@ export function useRollableTableStore() {
       schemaVersion: "1",
       id: "trial",
       title: "Trial table",
+      description: "Use this table to select a, b, or c.",
       choices: [
         "a", "b", "c"
       ]
@@ -45,5 +47,36 @@ export function useRollableTableStore() {
     return [...tables.values()];
   }
 
-  return { getTable, getTables }
+  function searchTables(tableName: string) {
+    const tableNameLC = tableName.toLowerCase();
+    const foundTables = [...tables.values().map(
+      (table) => {
+        const match = {[tableName]: [] as string[]};
+        const idMatched = table.id === tableNameLC;
+        const titleMatched = table.title.toLowerCase().includes(tableNameLC);
+        if (idMatched) {
+          match[tableName]!.push('id');
+        }
+        if (titleMatched) {
+          match[tableName]!.push('title');
+        }
+        if (idMatched || titleMatched) {
+          return {
+            id: table.id,
+            terms: [],
+            queryTerms: [tableName],
+            score: 1,
+            match,
+            title: table.title,
+            table
+          } as SearchResult;
+        }
+      }
+    ).filter(Boolean)];
+    if (foundTables.length > 0) {
+      return foundTables as SearchResult[];
+    }
+  }
+
+  return { getTable, getTables, searchTables }
 }

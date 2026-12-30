@@ -20,7 +20,7 @@ useSeoMeta({
 
     <header>
       <NuxtLink to="/"><Logo/></NuxtLink>
-      <SearchDropdown v-if="route.path !== '/search'" />
+      <SearchCommandDropdown v-if="route.path !== '/search'" />
       <BurgerMenu class="on-right">
         <ThemeSwitch class="theme-switch" />
         <NuxtLink to="/tatterpedia">Tatterpedia</NuxtLink>

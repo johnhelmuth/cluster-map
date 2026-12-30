@@ -15,12 +15,18 @@ export default defineNuxtConfig({
     },
   },
 
-  components: [
-    {
-      path: '~/components/',
-      pathPrefix: false,
-    }
-  ],
+  components: {
+    dirs: [
+      {
+        path: '~/components/',
+        pathPrefix: false,
+      },
+      {
+        path: '~/components/search-command-components/',
+        pathPrefix: false,
+      }
+    ]
+  },
 
   content: {
     build: {

@@ -40,9 +40,9 @@ watch(searchQueryParam, () => {
     isNavigating = false;
     return;
   }
-  const newRoute: {name: string, query?: { search: string }} = {
-    name: route?.slug,
-    query: undefined,
+  const newRoute = {
+    ...route,
+    query: undefined as (typeof route.query | undefined),
   }
   if (searchQueryParam.value) {
     newRoute.query = {

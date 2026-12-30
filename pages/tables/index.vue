@@ -18,4 +18,7 @@ const tables = computed(() => getTables());
 
 <style scoped>
 
+main {
+  container: size;
+}
 </style>
