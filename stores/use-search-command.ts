@@ -57,7 +57,6 @@ export async function useSearchCommand() {
         for (const { cmdDef, remaining } of cmdDefs) {
           if (typeof cmdDef.search !== 'undefined') {
             const searchResponse = cmdDef.search(remaining);
-            console.log('getSearchCommandResults() searchResponse', searchResponse);
             if (typeof searchResponse !== 'undefined') {
               response.results.push(...searchResponse.results.map(r => { return { ...r, type: "command", cmdDef }}));
             } else {
