@@ -11,15 +11,14 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   close: [],
+  commandSelected: [link: SearchResult],
 }>()
 
 watch(() => props.active, (activeVal: boolean) => {
   if (searchResultsPopoverEl.value) {
     if (activeVal) {
-      console.log('search-results-popover open property watcher, open is true.')
       searchResultsPopoverEl.value.showPopover();
     } else {
-      console.log('search-results-popover open property watcher, open is false.')
       searchResultsPopoverEl.value.hidePopover();
     }
   }
@@ -30,6 +29,9 @@ function emitClose() {
 }
 const searchResultsPopoverEl = useTemplateRef<HTMLDialogElement>('search-results-popover');
 
+function handleResultsListCommand(result: SearchResult) {
+  emit('commandSelected', result);
+}
 </script>
 
 <template>
@@ -45,6 +47,7 @@ const searchResultsPopoverEl = useTemplateRef<HTMLDialogElement>('search-results
       :results="results"
       :hasMore="hasMore"
       is-embedded
+      @command-selected="handleResultsListCommand"
   />
 </div>
 </template>

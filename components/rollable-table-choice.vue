@@ -3,15 +3,29 @@
 import type {RollableTableModel} from "~/models/RollableTableModel";
 
 const props = defineProps<{
-  table: RollableTableModel
+  table: RollableTableModel,
+  setFocus?: boolean,
 }>();
 
 const { copy } = useClipboard();
 
 const isCopying = ref(false);
 
+const reRollButtonEl = useTemplateRef('re-roll-button')
+
+function keyDown(event: KeyboardEvent) {
+  const keyName = event.key;
+  switch (keyName) {
+    case "r":
+      props.table.randomChoice();
+      break;
+    case "c":
+      copyChoice();
+      break;
+  }
+}
+
 async function copyChoice() {
-  console.log('copyChoice() click.');
   if (typeof props.table !== 'undefined' && typeof props.table.lastChoice !== 'undefined') {
     const choiceString = props.table.choiceToString(props.table.lastChoice);
     if (typeof choiceString !== 'undefined') {
@@ -22,11 +36,22 @@ async function copyChoice() {
   }
 }
 
+onMounted(() => {
+  if (reRollButtonEl.value && props.setFocus) {
+    reRollButtonEl.value.focus();
+  }
+})
+
 </script>
 
 <template>
-  <div>
-    <button class="re-roll-button" @click="table.randomChoice()" type="button">
+  <div @keydown="keyDown">
+    <button
+        class="re-roll-button"
+        @click="table.randomChoice()"
+        type="button"
+        ref="re-roll-button"
+    >
       <Icon name="material-symbols:refresh-rounded" mode="svg" />
     </button>
     <span v-if="table.lastChoice" class="last-choice" :class="{ copying: isCopying}" tabindex="0">

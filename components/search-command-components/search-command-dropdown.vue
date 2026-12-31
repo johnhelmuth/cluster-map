@@ -33,7 +33,7 @@ router.beforeEach((to, from) => {
     searchQueryParam.value = '';
   }
 });
-
+const searchInputEl = useTemplateRef('search-input');
 const searchResultsAreActive = ref(false);
 const commandResultIsActive = ref(false);
 
@@ -105,13 +105,18 @@ function openCommandResults() {
 
 function closeCommandResults() {
   commandResultIsActive.value = false;
+  commandResult.value = undefined as SearchResult | undefined;
+  commandResponse.value = {} as CmdReturnTypes;
   closeModalCommandResults();
+  if (searchInputEl.value) {
+    searchInputEl.value.focus();
+  }
 }
 
 function showCommandResults(result: SearchResult) {
-  const cmdData = result.cmdData as CommandDefinition;
-  if (typeof cmdData !== 'undefined') {
-    const cmdResponse = cmdData.command(result);
+  const cmdDef = result.cmdDef as CommandDefinition;
+  if (typeof cmdDef !== 'undefined') {
+    const cmdResponse = cmdDef.command(result);
     if (typeof cmdResponse !== 'undefined') {
       commandResult.value = result;
       commandResponse.value = cmdResponse;
@@ -140,6 +145,11 @@ function keyDown(event: KeyboardEvent) {
   }
 }
 
+function handleResultsListCommand(result: SearchResult) {
+  closeSearchResults();
+  showCommandResults(result);
+}
+
 </script>
 
 <template>
@@ -149,7 +159,9 @@ function keyDown(event: KeyboardEvent) {
              v-model="searchQueryParam"
              @keydown="keyDown"
              @focus="showSearchResults"
-             placeholder="Search or / for command...">
+             placeholder="Search or / for command..."
+             ref="search-input"
+      >
       <Icon id="clear-search-button"
             class="button-icon"
             name="material-symbols:close-small-outline-rounded"
@@ -163,6 +175,7 @@ function keyDown(event: KeyboardEvent) {
           :hasMore="searchResultObj.more"
           :active="searchResultsAreActive && hasQueryValue"
           @close="closeSearchResults"
+          @command-selected="handleResultsListCommand"
       />
     </Teleport>
     <Teleport to="body">

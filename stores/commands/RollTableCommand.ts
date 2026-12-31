@@ -3,13 +3,13 @@ import {tokenizer} from "~/utils/string-parsing";
 import type {SearchResultsType} from "~/stores/use-content-search";
 import {useRollableTableStore} from "~/stores/use-rollable-table-store";
 import type {SearchResult} from "minisearch";
-import RandomTableResult from "~/components/random-table-result.vue";
+import RollableTableResult from "~/components/rollable-table-result.vue";
 
-const {searchTables} = useRollableTableStore();
+const {searchTables, getTables} = useRollableTableStore();
 
 export class RollTableCommand implements CommandDefinition {
 
-  aliases = ['rt', 'rand', 'roll', 'r'];
+  aliases = ['r', 'rt', 'rand', 'roll', ];
 
   search(remaining: string, maxReturned?: number) {
     const remainingTrimmed = remaining.trim();
@@ -17,20 +17,21 @@ export class RollTableCommand implements CommandDefinition {
     const {done, value} = nextToken.next();
     if (!done && value?.token) {
       const tableName = value.token;
-      const tables = searchTables(tableName);
-      if (typeof tables !== 'undefined' && tables.length > 0) {
-        const more = typeof maxReturned === 'undefined' ? false : tables.length > maxReturned;
-        const results = more ? tables.slice(0, maxReturned) : tables;
-        return {
-          results: results.map(r => {
+      const searchResultTables = searchTables(tableName);
+      if (typeof searchResultTables !== 'undefined' && searchResultTables.length > 0) {
+        const more = typeof maxReturned === 'undefined' ? false : searchResultTables.length > maxReturned;
+        const results = more ? searchResultTables.slice(0, maxReturned) : searchResultTables;
+        const srts = {
+          results: results.map(srt => {
             return {
-              ...r,
+              ...srt,
               aliases: this.aliases,
-              description: r.table.description,
+              description: srt.table.description,
             }
           }),
           more: false,
         } as SearchResultsType;
+        return srts;
       } else {
         return {
           results: [
@@ -50,7 +51,35 @@ export class RollTableCommand implements CommandDefinition {
     }
   }
 
-  component = RandomTableResult;
+  emptyResponse() {
+    return {
+      id: 'roll-table-cmd',
+      type: "command",
+      title: 'Roll Tables',
+      terms: [],
+      queryTerms: [],
+      score: 0,
+      match: {},
+      aliases: this.aliases,
+      help: this.help,
+    } as SearchResult
+  }
+
+  get help() {
+    const tables = getTables();
+    return [
+      'Usage: /r ```<ROLLABLE-TABLE-NAME-OR-ID>```',
+      '',
+      '```<ROLLABLE-TABLE-NAME-OR-ID>``` is compared partially to table names or exactly to table IDs.',
+      '',
+      'Current tables:',
+      ...(tables.map(t => {
+        return `* ${t.id} - ${t.title}\n`
+      }))
+    ];
+  }
+
+  component = RollableTableResult;
 
   command(result: SearchResult) {
     result.table.randomChoice()

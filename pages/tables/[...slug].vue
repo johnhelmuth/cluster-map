@@ -35,7 +35,7 @@ const pageTitle = computed(() => {
 
   <InfoPage :page_title="pageTitle">
     <main>
-      <RandomTable v-if="table" :table="table"/>
+      <RollableTable v-if="table" :table="table"/>
       <p v-else>No table to display.</p>
     </main>
   </InfoPage>

@@ -9,18 +9,29 @@ const props = defineProps<{
   isEmbedded?: boolean;
 }>();
 
+const emit = defineEmits<{
+  commandSelected: [link: SearchResult],
+}>();
+
 const showMoreLink = computed(() => !! props?.hasMore);
 
+function clickEntry(link: SearchResult) {
+  if (! link.content) {
+    // No NuxtLink to link off to result page, handle command result.
+    emit('commandSelected', link);
+  }
+}
 </script>
 
 <template>
   <ul class="search-list" :class="{ embedded: isEmbedded }">
     <template v-if="results.length">
       <li v-for="link of results" :key="link.id">
-        <div class="search-entry">
+        <div class="search-entry" @click="clickEntry(link)">
           <template v-if="! link.content" >
             <h2>{{ link.title }}</h2>
             <p v-if="link.description">{{ link.description }}</p>
+            <MDC v-if="link.help && link.help.length" class="command-help" :value="link.help.join('\n')" />
           </template>
           <NuxtLink v-else :to="link.id" class="search-card">
             <h2>{{ link.title }}</h2>

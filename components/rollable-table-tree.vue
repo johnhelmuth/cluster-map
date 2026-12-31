@@ -12,8 +12,8 @@ const props = defineProps<{
   <ul v-if="tables.length > 0" class="random-table-list">
     <li v-for="(table) of tables" class="random-table-item">
       <NuxtLink class="title" :to="{ name: 'tables-slug', params: {slug: table.urlPathSegments }}">{{ table.title }}</NuxtLink>
-      <RandomTableChoice class="choice" :table="table"/>
-      <RandomTableTree v-if="table.children"  class="child" :tables="table.children"/>
+      <RollableTableChoice class="choice" :table="table"/>
+      <RollableTableTree v-if="table.children"  class="child" :tables="table.children"/>
     </li>
   </ul>
 </template>

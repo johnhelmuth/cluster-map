@@ -17,7 +17,7 @@ const headerTag = computed(() => `h${headerLevelC.value}`)
   <div v-if="table" class="table-container" :class="(headerLevelC < 3 ? 'table-main' : '')">
     <component :is="headerTag" class="title">
       <span>{{ table.title }}</span>
-      <RandomTableChoice class="random-string" :data-table-id="table.id" :table="table" />
+      <RollableTableChoice class="random-string" :data-table-id="table.id" :table="table" />
     </component>
     <div v-if="table.description" class="table-description">{{ table.description }}</div>
     <table class="table-choices" :class="`table-id-${table.id}-${headerLevelC}`">
@@ -37,7 +37,7 @@ const headerTag = computed(() => `h${headerLevelC.value}`)
                 </NuxtLink>
               </td>
               <td>
-                <RandomTableChoice class="random-string" :data-table-id="choice.id" :table="choice" />
+                <RollableTableChoice class="random-string" :data-table-id="choice.id" :table="choice" />
               </td>
             </tr>
             <tr v-if="choice.diceExpression" class="sub-table-choice-header">
@@ -57,7 +57,7 @@ const headerTag = computed(() => `h${headerLevelC.value}`)
                   </NuxtLink>
                 </td>
                 <td>
-                  <RandomTableChoice class="random-string" :data-table-id="subChoice.id" :table="subChoice" />
+                  <RollableTableChoice class="random-string" :data-table-id="subChoice.id" :table="subChoice" />
                 </td>
               </template>
               <template v-else>

@@ -9,21 +9,23 @@ const commands = [
   new RollTableCommand(),
 ] as Array<CommandDefinition>;
 
-function getCmdDef(cmdString: string) {
+function getCmdDefs(cmdString: string) {
   if (isCommandString(cmdString)) {
     const nextToken = tokenizer(cmdString.slice(1));
     const {done, value} = nextToken.next();
     if (!done) {
       const cmd = value.token;
       const remaining = value.remaining;
-      const cmdData = commands.find((cd) => {
+      const cmdDefs = commands.filter((cd) => {
         return cd.aliases.includes(cmd)
       })
-      if (typeof cmdData !== 'undefined') {
-        return {
-          cmdData,
-          remaining,
-        }
+      if (typeof cmdDefs !== 'undefined') {
+        return cmdDefs.map(cmdDef => {
+          return {
+            cmdDef,
+            remaining,
+          }
+        })
       }
     }
   }
@@ -46,18 +48,30 @@ export async function useSearchCommand() {
    */
   function getSearchCommandResults(searchQuery: string, maxReturned?: number) {
     if (isCommandString(searchQuery)) {
-      const cmdAndRemaining = getCmdDef(searchQuery);
-      if (typeof cmdAndRemaining !== 'undefined') {
-        const {cmdData, remaining} = cmdAndRemaining;
-        if (typeof cmdData.search !== 'undefined') {
-          const response = cmdData.search(remaining, maxReturned);
-          if (typeof response !== 'undefined') {
-            return {
-              results: response.results.map(r => { return { ...r, type: "command", cmdData }}),
-              more: response.more,
-            };
+      const cmdDefs = getCmdDefs(searchQuery);
+      if (typeof cmdDefs !== 'undefined') {
+        const response = {
+          results: [] as SearchResultsType["results"],
+          more: false,
+        }
+        for (const { cmdDef, remaining } of cmdDefs) {
+          if (typeof cmdDef.search !== 'undefined') {
+            const searchResponse = cmdDef.search(remaining);
+            console.log('getSearchCommandResults() searchResponse', searchResponse);
+            if (typeof searchResponse !== 'undefined') {
+              response.results.push(...searchResponse.results.map(r => { return { ...r, type: "command", cmdDef }}));
+            } else {
+              response.results.push(cmdDef.emptyResponse());
+            }
           }
         }
+        if (response.results.length > 0) {
+          if (typeof maxReturned !== 'undefined' && response.results.length > maxReturned) {
+            response.results = response.results.slice(0, maxReturned);
+            response.more = true;
+          }
+        }
+        return response;
       }
       return {
         results: [] as SearchResult[],

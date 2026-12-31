@@ -1,11 +1,11 @@
 <script setup lang="ts">
 
-import {type RandomChoices} from "~/models/RollableTableModel";
 import type {SearchResult} from "minisearch";
+import type {CmdReturnTypes} from "~/stores/commands/commandTypes";
 
 const props = defineProps<{
   commandResult?: SearchResult,
-  result: RandomChoices;
+  result: CmdReturnTypes;
   open?: boolean;
 }>();
 
@@ -13,14 +13,16 @@ const emit = defineEmits<{
   close: [],
 }>()
 
+const setFocus = ref(true);
+
 watch(() => props.open, (openVal: boolean) => {
   if (cmdOutputEl.value) {
     if (openVal) {
-      console.log('command-output-dialog open property watcher, open is true.')
+      setFocus.value = true;
       cmdOutputEl.value.showModal();
     } else {
-      console.log('command-output-dialog open property watcher, open is false.')
       cmdOutputEl.value.close();
+      setFocus.value = false;
     }
   }
 })
@@ -39,8 +41,9 @@ const cmdOutputEl = useTemplateRef<HTMLDialogElement>('command-output-dialog');
       @close="emitClose"
   >
     <component v-if="commandResult"
-               :is="toRaw(commandResult.cmdData.component)"
+               :is="toRaw(commandResult.cmdDef.component)"
                :result="result"
+               :set-focus="setFocus"
     />
   </dialog>
 </template>

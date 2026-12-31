@@ -3,29 +3,20 @@
 import type {RollableTableModel} from "~/models/RollableTableModel";
 
 const props = defineProps<{
-  result: RollableTableModel
+  result: RollableTableModel,
+  setFocus?: boolean
 }>();
-
-function keyDown(event: KeyboardEvent) {
-  const keyName = event.key;
-  console.log('random-table-result keyDown() keyName', keyName);
-  switch (keyName) {
-    case "r":
-      props.result.randomChoice();
-      break;
-  }
-}
 
 </script>
 
 <template>
-  <div class="rollable-table-result" @keydown="keyDown" role="dialog">
+  <div class="rollable-table-result" role="dialog">
     <h2>{{ result.title }}</h2>
     <p class="table-description">{{ result.description }}</p>
     <div class="choice">
-      <RandomTableChoice v-if="result.lastChoice" class="primary-choice" :table="result"/>
+      <RollableTableChoice v-if="result.lastChoice" class="primary-choice" :table="result" :set-focus="setFocus" />
     </div>
-    <RandomTableTree v-if="result.children" :tables="result.children"/>
+    <RollableTableTree v-if="result.children" :tables="result.children"/>
   </div>
 </template>
 

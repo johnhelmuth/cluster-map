@@ -11,7 +11,7 @@ const tables = computed(() => getTables());
 <template>
   <InfoPage page_title="Rollable Tables">
     <main>
-      <RandomTableTree v-if="tables" :tables="tables" />
+      <RollableTableTree v-if="tables" :tables="tables" />
     </main>
   </InfoPage>
 </template>
