@@ -1,10 +1,5 @@
 
 import randomPartsTable from "~/data/tables/parts.json";
-import humanMaleNamesTable from "~/data/tables/names-human-male.json";
-import humanMaleGivenNamesTable from "~/data/tables/names-human-male-given.json";
-import humanSurnamesTable from "~/data/tables/names-human-surnames.json";
-import humanFemaleNamesTable from "~/data/tables/names-human-female.json";
-import humanFemaleGivenNamesTable from "~/data/tables/names-human-female-given.json";
 import sapientSpeciesTable from "~/data/tables/sapient-species.json";
 import {isRollableTableData} from "~/utils/import-validator";
 import {RollableTableModel} from "~/models/RollableTableModel";
@@ -12,8 +7,7 @@ import type {SearchResult} from "minisearch";
 import type {RollableTableData} from "~/types/TableTypes";
 import {ExternalReferenceTableException} from "~/exceptions/ExternalReferenceTableException";
 
-
-let tables = reactive(new Map<string, RollableTableModel>());
+const tables = reactive(new Map<string, RollableTableModel>());
 
 export function useRollableTableStore() {
 
@@ -21,11 +15,6 @@ export function useRollableTableStore() {
   if (tables.size === 0) {
     const tableData = [
       [randomPartsTable,'randomPartsTable'],
-      [humanMaleNamesTable,'humanMaleNamesTable'],
-      [humanMaleGivenNamesTable,'humanMaleGivenNamesTable'],
-      [humanFemaleNamesTable,'humanFemaleNamesTable'],
-      [humanFemaleGivenNamesTable,'humanFemaleGivenNamesTable'],
-      [humanSurnamesTable,'humanSurnamesTable'],
       [sapientSpeciesTable,'sapientSpeciesTable'],
     ];
 
