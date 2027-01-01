@@ -24,7 +24,7 @@ const table = computed(() => {
 
 const pageTitle = computed(() => {
   if (typeof table.value !== 'undefined') {
-    return `Rollabel Table "${table.value.title}"`
+    return `Rollable Table "${table.value.title}"`
   }
   return `Rollable Table Unknown`;
 })
