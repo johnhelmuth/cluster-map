@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1",
+  "type": "rollable-table",
+  "id": "sapients",
+  "title": "Sapient Species",
+  "description": "Use this table to generate one of the sapient species in known space.",
+  "choices": [
+    "Bearbles",
+    "Bontions",
+    "Calcoran Schools",
+    "Cronstak",
+    "Invicta Swarm",
+    "Flotilla",
+    "Grulvax",
+    "Humans",
+    "Ohlzor",
+    "Sarient",
+    "So'enela",
+    "Tardigrada",
+    "Vat Clones"
+  ]
+}

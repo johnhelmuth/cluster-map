@@ -1,5 +1,8 @@
 
 import randomPartsTable from "~/data/tables/parts.json";
+import humanMaleNames from "~/data/tables/names-human-male.json";
+import humanFemaleNames from "~/data/tables/names-human-female.json";
+import sapientSpecies from "~/data/tables/sapient-species.json";
 import {isRollableTableData} from "~/utils/import-validator";
 import {RollableTableModel} from "~/models/RollableTableModel";
 import type {SearchResult} from "minisearch";
@@ -12,6 +15,15 @@ export function useRollableTableStore() {
   if (tables.size === 0) {
     if (! isRollableTableData(randomPartsTable)) {
       throw new Error("randomPartsTable is not in valid format.");
+    }
+    if (! isRollableTableData(humanMaleNames)) {
+      throw new Error("humanMaleNames is not in valid format.");
+    }
+    if (! isRollableTableData(humanFemaleNames)) {
+      throw new Error("humanFemaleNames is not in valid format.");
+    }
+    if (! isRollableTableData(sapientSpecies)) {
+      throw new Error("sapientSpecies is not in valid format.");
     }
     const trialTable = {
       type: "rollable-table",
@@ -27,8 +39,10 @@ export function useRollableTableStore() {
       throw new Error("trialTable is not in valid format.");
     }
 
+    tables.set(sapientSpecies.id, new RollableTableModel(sapientSpecies));
     tables.set(randomPartsTable.id, new RollableTableModel(randomPartsTable));
-    tables.set('trial', new RollableTableModel(trialTable));
+    tables.set(humanMaleNames.id, new RollableTableModel(humanMaleNames));
+    tables.set(humanFemaleNames.id, new RollableTableModel(humanFemaleNames));
   }
 
   function getTable(tableName?: string) {
