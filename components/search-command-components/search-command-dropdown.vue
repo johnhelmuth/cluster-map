@@ -7,7 +7,7 @@ import type {CmdReturnTypes, CommandDefinition} from "~/stores/commands/commandT
 
 const route = useRoute();
 const router = useRouter();
-const {getSearchCommandResults, isCommandString} = await useSearchCommand();
+const {getSearchCommandResults, isCommandString, bindSearchInput, unbindSearchInput} = await useSearchCommand();
 
 const { setCurrentOpenModal: setCurrentOpenModalSearchResults, closeModal: closeModalSearchResults } = useModalStateStore('searchResultsDropdown', closeSearchResults);
 const { setCurrentOpenModal: setCurrentOpenModalCommandResults, closeModal: closeModalCommandResults } = useModalStateStore('commandResultsDropdown', closeCommandResults);
@@ -74,6 +74,14 @@ const commandResult = ref(undefined as SearchResult | undefined);
 
 watch (searchResultObj, showSearchResults);
 
+onMounted(() => {
+  if (searchInputEl.value) {
+    bindSearchInput(searchInputEl.value);
+  }
+})
+onUnmounted(() => {
+  unbindSearchInput();
+})
 function showSearchResults() {
   if (searchResultObj.value?.results) {
     if (! searchResultsAreActive.value) {

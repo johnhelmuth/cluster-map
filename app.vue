@@ -1,8 +1,11 @@
 <script setup lang="ts">
 
 import {ModalsContainer} from 'vue-final-modal'
+import {useSearchCommand} from "~/stores/use-search-command";
 
 const route = useRoute();
+
+const { bindGlobalKeys, unbindGlobalKeys } = await useSearchCommand()
 
 useSeoMeta({
   titleTemplate: (titleChunk) => {
@@ -10,6 +13,14 @@ useSeoMeta({
         ? (titleChunk !== "In Dire Straits" ? `${titleChunk} - In Dire Straits` : titleChunk)
         : 'In Dire Straits';
   }
+});
+
+onMounted(() => {
+  bindGlobalKeys()
+});
+
+onUnmounted(() => {
+  unbindGlobalKeys();
 });
 
 </script>

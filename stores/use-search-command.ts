@@ -37,8 +37,44 @@ function isCommandString(searchQuery: string) {
 
 export const SEARCH_TRIGGER_PREFIX = '/';
 
+let searchElement = undefined as HTMLInputElement | undefined;
+
+function keyDown(event: KeyboardEvent) {;
+  if (typeof searchElement !== 'undefined') {
+    const keyName = event.key;
+    switch (keyName) {
+      case SEARCH_TRIGGER_PREFIX:
+        if (document.activeElement !== searchElement) {
+          if (searchElement.value === '') {
+            searchElement.value = SEARCH_TRIGGER_PREFIX;
+            searchElement.focus();
+          }
+        }
+    }
+  }
+}
+
 export async function useSearchCommand() {
+
   const {getSearchResults} = await useContentSearch();
+
+  function bindGlobalKeys() {
+    unbindGlobalKeys();
+    document.addEventListener('keydown', keyDown);
+  }
+
+  function unbindGlobalKeys() {
+    document.removeEventListener('keydown', keyDown);
+  }
+
+  function bindSearchInput(searchInput: HTMLInputElement) {
+    unbindSearchInput();
+    searchElement = searchInput;
+  }
+
+  function unbindSearchInput() {
+    searchElement = undefined;
+  }
 
   /**
    * If `searchQuery` is a command returns a list of matching commands.
@@ -80,5 +116,5 @@ export async function useSearchCommand() {
     return getSearchResults(searchQuery, maxReturned);
   }
 
-  return {getSearchCommandResults, isCommandString};
+  return {getSearchCommandResults, isCommandString, bindGlobalKeys, unbindGlobalKeys, bindSearchInput, unbindSearchInput};
 }
