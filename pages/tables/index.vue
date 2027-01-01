@@ -2,7 +2,7 @@
 
 import {useRollableTableStore} from "~/stores/use-rollable-table-store";
 
-const {getTables} = useRollableTableStore();
+const {getTables} = await useRollableTableStore();
 
 const tables = computed(() => getTables());
 

@@ -4,7 +4,7 @@ import type {SearchResult} from "minisearch";
 
 const props = defineProps<{
   search: string,
-  results: SearchResult[],
+  results?: SearchResult[],
   active?: boolean,
   hasMore?: boolean
 }>();

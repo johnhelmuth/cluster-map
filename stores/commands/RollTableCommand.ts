@@ -1,15 +1,23 @@
 import type {CommandDefinition} from "~/stores/commands/commandTypes";
 import {tokenizer} from "~/utils/string-parsing";
 import type {SearchResultsType} from "~/stores/use-content-search";
-import {useRollableTableStore} from "~/stores/use-rollable-table-store";
 import type {SearchResult} from "minisearch";
 import RollableTableResult from "~/components/rollable-table-result.vue";
-
-const {searchTables, getTables} = useRollableTableStore();
+import type {RollableTableModel} from "~/models/RollableTableModel";
 
 export class RollTableCommand implements CommandDefinition {
 
   aliases = ['r', 'rt', 'rand', 'roll', ];
+
+  getTables: () => RollableTableModel[];
+  searchTables: (tableName: string) => SearchResult[] | undefined;
+
+  constructor(searchTables: (tableName: string) => SearchResult[] | undefined,
+              getTables: () => RollableTableModel[]
+  ) {
+    this.searchTables = searchTables;
+    this.getTables = getTables;
+  }
 
   search(remaining: string, maxReturned?: number) {
     const remainingTrimmed = remaining.trim();
@@ -17,7 +25,7 @@ export class RollTableCommand implements CommandDefinition {
     const {done, value} = nextToken.next();
     if (!done && value?.token) {
       const tableName = value.token;
-      const searchResultTables = searchTables(tableName);
+      const searchResultTables = this.searchTables(tableName);
       if (typeof searchResultTables !== 'undefined' && searchResultTables.length > 0) {
         const more = typeof maxReturned === 'undefined' ? false : searchResultTables.length > maxReturned;
         const results = more ? searchResultTables.slice(0, maxReturned) : searchResultTables;
@@ -66,7 +74,7 @@ export class RollTableCommand implements CommandDefinition {
   }
 
   get help() {
-    const tables = getTables();
+    const tables = this.getTables();
     return [
       'Randomly selects one or more of the choices on a rollable table.',
       '',

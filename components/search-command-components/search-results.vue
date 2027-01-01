@@ -4,7 +4,7 @@ import {type SearchResult} from "minisearch";
 
 const props = defineProps<{
   search: string,
-  results: SearchResult[],
+  results?: SearchResult[],
   hasMore?: boolean,
   isEmbedded?: boolean;
 }>();
@@ -25,7 +25,7 @@ function clickEntry(link: SearchResult) {
 
 <template>
   <ul class="search-list" :class="{ embedded: isEmbedded }">
-    <template v-if="results.length">
+    <template v-if="results?.length">
       <li v-for="link of results" :key="link.id">
         <div class="search-entry" :class="{ 'command-entry': ! link.content}" @click="clickEntry(link)">
           <template v-if="! link.content" >

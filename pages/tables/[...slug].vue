@@ -4,7 +4,7 @@ import {useRollableTableStore} from "~/stores/use-rollable-table-store";
 
 const route = useRoute()
 
-const {getTable} = useRollableTableStore();
+const {getTable} = await useRollableTableStore();
 
 const table = computed(() => {
   if (route.params && route.params.slug && route.params.slug.length > 0) {

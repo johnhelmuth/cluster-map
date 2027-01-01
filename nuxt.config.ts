@@ -76,6 +76,10 @@ export default defineNuxtConfig({
         baseName: "characters",
         dir: "../data/characters", // bundle characters/ as server assets
       },
+      {
+        baseName: "rollable-tables",
+        dir: "../data/tables", // bundle characters/ as server assets
+      },
     ],
 
     publicAssets: [

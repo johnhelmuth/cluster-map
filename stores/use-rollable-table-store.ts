@@ -1,55 +1,77 @@
-
-import randomPartsTable from "~/data/tables/parts.json";
-import sapientSpeciesTable from "~/data/tables/sapient-species.json";
-import {isRollableTableData} from "~/utils/import-validator";
+import {
+  isRollableTableData,
+  parseRollableTableData
+} from "~/utils/import-validator";
 import {RollableTableModel} from "~/models/RollableTableModel";
 import type {SearchResult} from "minisearch";
 import type {RollableTableData} from "~/types/TableTypes";
 import {ExternalReferenceTableException} from "~/exceptions/ExternalReferenceTableException";
+import type {ParseResult} from "@exodus/schemasafe";
+import {RollTableCommand} from "~/stores/commands/RollTableCommand";
 
-const tables = reactive(new Map<string, RollableTableModel>());
+export async function useRollableTableStore() {
 
-export function useRollableTableStore() {
+  const error = ref(false);
 
-  /** TODO: Walk the data/tables directory for JSON files that match RollableTableData */
-  if (tables.size === 0) {
-    const tableData = [
-      [randomPartsTable,'randomPartsTable'],
-      [sapientSpeciesTable,'sapientSpeciesTable'],
-    ];
+  const parseErrors = ref([] as Array<[any, ParseResult]>);
 
-    const deferredData = [] as RollableTableData[];
-    for (const [tableDatum, tableName] of tableData) {
-      if (! isRollableTableData(tableDatum)) {
-        throw new Error(`${tableName} is not in valid format.`);
-      }
-      try {
-        const rtm = new RollableTableModel(tableDatum);
-        tables.set(rtm.id, rtm);
-      } catch (e: unknown) {
-        if (e instanceof ExternalReferenceTableException) {
-          deferredData.push(tableDatum);
+  const {data: tableData} = await useAsyncData('rollable-tables', async () => {
+
+    const {tables: rawTables} = await $fetch('/api/rollable-tables');
+
+    const tables = [] as RollableTableData[];
+    if (typeof rawTables !== "undefined") {
+      for (const tableDoc of rawTables) {
+        if (isRollableTableData(tableDoc)) {
+          tables.push(tableDoc);
         } else {
-          console.error(e);
+          const parseResults = parseRollableTableData(JSON.stringify(tableDoc));
+          // @ts-ignore
+          parseErrors.value.push([tableDoc, parseResults])
         }
       }
+      if (parseErrors.value.length > 0) {
+        error.value = true;
+      }
     }
-    const deferredAgainData = [] as RollableTableData[];
-    while (deferredData.length > 0) {
-      const deferredDatum = deferredData.shift();
-      if (typeof deferredDatum !== "undefined") {
+    return tables;
+  });
+
+  const tables = reactive(new Map<string, RollableTableModel>());
+
+  const deferredData = [] as RollableTableData[];
+  if (typeof tableData.value !== "undefined" && tableData.value.length > 0) {
+    for (const tableDatum of tableData.value) {
+      if (isRollableTableData(tableDatum)) {
         try {
-          const rtm = new RollableTableModel(deferredDatum, { tables })
+          const rtm = new RollableTableModel(tableDatum);
           tables.set(rtm.id, rtm);
         } catch (e: unknown) {
           if (e instanceof ExternalReferenceTableException) {
-            deferredAgainData.push(deferredDatum);
+            deferredData.push(tableDatum);
+          } else {
+            console.error(e);
+            throw e;
           }
         }
       }
-    }
-    if (deferredAgainData.length > 0) {
-      throw new Error('useRollableTableStore() invalid external reference or circular references in data set.')
+      const deferredAgainData = [] as RollableTableData[];
+      while (deferredData.length > 0) {
+        const deferredDatum = deferredData.shift();
+        if (typeof deferredDatum !== "undefined") {
+          try {
+            const rtm = new RollableTableModel(deferredDatum, {tables})
+            tables.set(rtm.id, rtm);
+          } catch (e: unknown) {
+            if (e instanceof ExternalReferenceTableException) {
+              deferredAgainData.push(deferredDatum);
+            }
+          }
+        }
+      }
+      if (deferredAgainData.length > 0) {
+        throw new Error('useRollableTableStore() invalid external reference or circular references in data set.')
+      }
     }
   }
 
@@ -65,7 +87,7 @@ export function useRollableTableStore() {
     }
   }
 
-  function getTables() {
+  function getTables(): RollableTableModel[] {
     return [...tables.values()];
   }
 
@@ -100,5 +122,7 @@ export function useRollableTableStore() {
     }
   }
 
-  return { getTable, getTables, searchTables }
+  const rollTableCommand = new RollTableCommand(searchTables, getTables);
+
+  return {getTable, getTables, searchTables, rollTableCommand}
 }
