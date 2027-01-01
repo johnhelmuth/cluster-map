@@ -3,7 +3,7 @@
 import { version } from '~/package.json';
 
 const appVersion = `v${version}`;
-const copyrightDate = "2024";
+const copyrightDate = "2024-2027";
 
 </script>
 

@@ -14,6 +14,7 @@ useSeoMeta({
       <p><NuxtLink to="/tatterpedia">Tatterpedia</NuxtLink> is a conglomeration of setting, rules, and story information from the campaign in a loose wiki-like structure.</p>
       <p>The <NuxtLink to="/maps">Cluster Maps</NuxtLink> and the maps it points to are an attempt to visualize the relationships between star systems in the
         Clusters of Known Space, and to allow planning jump routes between star systems.</p>
+      <p>The <NuxtLink to="/tables">Rollable Tables</NuxtLink> feature was inspired by Jon T's dice tables for generating content. Thanks, Jon!</p>
     </main>
     <ul class="players">
       <h2>Players</h2>
