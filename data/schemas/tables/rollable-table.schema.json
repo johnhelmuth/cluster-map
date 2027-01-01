@@ -2,6 +2,24 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://in-dire-straits.space/data/schemas/tables/rollable-table.schema.json",
   "$defs": {
+    "ID": {
+      "title": "Table identifier",
+      "$anchor": "id",
+      "description": "Unique identifier for a rollable table.",
+      "type": "string"
+    },
+    "ExternalTableRef": {
+      "$anchor": "ExternalTableRef",
+      "title": "External table reference",
+      "description": "Use a separate rollable table as a choice in the current rollable table.",
+      "type": "object",
+      "properties": {
+        "externalID": {
+          "$ref": "#id"
+        }
+      },
+      "required": ["externalID"]
+    },
     "Table": {
       "title": "Rollable Table",
       "description": "A table with multiple choices for a role playing game (or wherever you need that sort of thing.)",
@@ -18,9 +36,7 @@
           "const": "1"
         },
         "id": {
-          "title": "ID",
-          "description": "Unique identifier for the table.",
-          "type": "string"
+          "$ref": "#id"
         },
         "title": {
           "title": "Title",
@@ -44,9 +60,13 @@
               },
               {
                 "$ref": "#/$defs/Table"
+              },
+              {
+                "ref": "#ExternalTableRef"
               }
             ]
-          }
+          },
+          "minItems": 2
         }
       },
       "required": [

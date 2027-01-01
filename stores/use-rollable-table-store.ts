@@ -1,11 +1,17 @@
 
 import randomPartsTable from "~/data/tables/parts.json";
-import humanMaleNames from "~/data/tables/names-human-male.json";
-import humanFemaleNames from "~/data/tables/names-human-female.json";
-import sapientSpecies from "~/data/tables/sapient-species.json";
+import humanMaleNamesTable from "~/data/tables/names-human-male.json";
+import humanMaleGivenNamesTable from "~/data/tables/names-human-male-given.json";
+import humanSurnamesTable from "~/data/tables/names-human-surnames.json";
+import humanFemaleNamesTable from "~/data/tables/names-human-female.json";
+import humanFemaleGivenNamesTable from "~/data/tables/names-human-female-given.json";
+import sapientSpeciesTable from "~/data/tables/sapient-species.json";
 import {isRollableTableData} from "~/utils/import-validator";
 import {RollableTableModel} from "~/models/RollableTableModel";
 import type {SearchResult} from "minisearch";
+import type {RollableTableData} from "~/types/TableTypes";
+import {ExternalReferenceTableException} from "~/exceptions/ExternalReferenceTableException";
+
 
 let tables = reactive(new Map<string, RollableTableModel>());
 
@@ -13,36 +19,49 @@ export function useRollableTableStore() {
 
   /** TODO: Walk the data/tables directory for JSON files that match RollableTableData */
   if (tables.size === 0) {
-    if (! isRollableTableData(randomPartsTable)) {
-      throw new Error("randomPartsTable is not in valid format.");
-    }
-    if (! isRollableTableData(humanMaleNames)) {
-      throw new Error("humanMaleNames is not in valid format.");
-    }
-    if (! isRollableTableData(humanFemaleNames)) {
-      throw new Error("humanFemaleNames is not in valid format.");
-    }
-    if (! isRollableTableData(sapientSpecies)) {
-      throw new Error("sapientSpecies is not in valid format.");
-    }
-    const trialTable = {
-      type: "rollable-table",
-      schemaVersion: "1",
-      id: "trial",
-      title: "Trial table",
-      description: "Use this table to select a, b, or c.",
-      choices: [
-        "a", "b", "c"
-      ]
-    };
-    if (! isRollableTableData(trialTable)) {
-      throw new Error("trialTable is not in valid format.");
-    }
+    const tableData = [
+      [randomPartsTable,'randomPartsTable'],
+      [humanMaleNamesTable,'humanMaleNamesTable'],
+      [humanMaleGivenNamesTable,'humanMaleGivenNamesTable'],
+      [humanFemaleNamesTable,'humanFemaleNamesTable'],
+      [humanFemaleGivenNamesTable,'humanFemaleGivenNamesTable'],
+      [humanSurnamesTable,'humanSurnamesTable'],
+      [sapientSpeciesTable,'sapientSpeciesTable'],
+    ];
 
-    tables.set(sapientSpecies.id, new RollableTableModel(sapientSpecies));
-    tables.set(randomPartsTable.id, new RollableTableModel(randomPartsTable));
-    tables.set(humanMaleNames.id, new RollableTableModel(humanMaleNames));
-    tables.set(humanFemaleNames.id, new RollableTableModel(humanFemaleNames));
+    const deferredData = [] as RollableTableData[];
+    for (const [tableDatum, tableName] of tableData) {
+      if (! isRollableTableData(tableDatum)) {
+        throw new Error(`${tableName} is not in valid format.`);
+      }
+      try {
+        const rtm = new RollableTableModel(tableDatum);
+        tables.set(rtm.id, rtm);
+      } catch (e: unknown) {
+        if (e instanceof ExternalReferenceTableException) {
+          deferredData.push(tableDatum);
+        } else {
+          console.error(e);
+        }
+      }
+    }
+    const deferredAgainData = [] as RollableTableData[];
+    while (deferredData.length > 0) {
+      const deferredDatum = deferredData.shift();
+      if (typeof deferredDatum !== "undefined") {
+        try {
+          const rtm = new RollableTableModel(deferredDatum, { tables })
+          tables.set(rtm.id, rtm);
+        } catch (e: unknown) {
+          if (e instanceof ExternalReferenceTableException) {
+            deferredAgainData.push(deferredDatum);
+          }
+        }
+      }
+    }
+    if (deferredAgainData.length > 0) {
+      throw new Error('useRollableTableStore() invalid external reference or circular references in data set.')
+    }
   }
 
   function getTable(tableName?: string) {

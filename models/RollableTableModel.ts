@@ -1,5 +1,7 @@
-import type {RollableTableData} from "~/types/TableTypes";
+import type {ChoiceType, ExternalTableReference, RollableTableData} from "~/types/TableTypes";
 import {getRandomIntInclusive} from "~/utils/cluster-generator";
+import {isExternalReferenceTable} from "~/utils/import-validator";
+import {ExternalReferenceTableException} from "~/exceptions/ExternalReferenceTableException";
 
 export type RandomChoiceTree = {
   [key: string]: string | RandomChoiceTree;
@@ -12,35 +14,68 @@ export interface TableMetadata {
   concatTable?: boolean;
   diceExpression?: string;
   concatTablePermutations?: string[][];
+  tables?: Map<string, RollableTableModel>
 }
 
-export class RollableTableModel {
+export class RollableTableModel implements RollableTableData {
 
   type = "table" as const;
   schemaVersion = "1" as const;
   id: string;
   title: string;
   description: string;
-  choices: Array<string | RollableTableModel>;
+  choices: Array<ChoiceType>;
   meta = {} as TableMetadata;
   lastChoice?: RandomChoices;
 
-  constructor(data: RollableTableData, parentPath?: string) {
+  constructor(data: RollableTableData,
+              options?: {
+                parentPath?: string
+                tables?: Map<string, RollableTableModel>
+              }
+  ) {
+    let parentPath = undefined as string | undefined;
+    let tables = undefined as Map<string, RollableTableModel> | undefined;
+    if (typeof options !== 'undefined') {
+      parentPath = options.parentPath;
+      tables = options.tables;
+    }
     this.id = data.id;
     this.title = data.title;
     this.description = data.description;
     this.meta.parentPath = parentPath;
-    this.choices = this.hydrateChoices(data.choices);
+    this.meta.tables = tables;
+    this.choices = this.hydrateChoices(data);
   }
 
-  hydrateChoices(choices: Array<string | RollableTableData>) {
-    return choices.map((choice) => {
+  hydrateChoices(data: RollableTableData) {
+    const tables = this.meta.tables;
+    const hasTables = typeof tables !== 'undefined';
+    const choices = [] as ChoiceType[];
+    for (const choice of data.choices) {
       if (typeof choice === 'string') {
-        return choice;
+        choices.push(choice);
       } else {
-        return new RollableTableModel(choice, this.parentPath ? this.parentPath + '/' + this.id : this.id);
+        if (isExternalReferenceTable(choice)) {
+          if (! hasTables) {
+            throw new ExternalReferenceTableException(data);
+          }
+          let externalTable = undefined as RollableTableModel | undefined;
+          if (tables.has(choice.externalID)) {
+            externalTable = tables.get(choice.externalID);
+          }
+          if (typeof externalTable === 'undefined') {
+            throw new Error('Invalid externalID or circular external reference.');
+          }
+          choices.push(externalTable);
+        } else {
+          choices.push(new RollableTableModel(choice, {
+            parentPath: (this.parentPath ? this.parentPath + '/' + this.id : this.id)
+          }));
+        }
       }
-    });
+    }
+    return choices;
   }
 
   /**
@@ -54,7 +89,7 @@ export class RollableTableModel {
    * returns {boolean} - true if this is a "concat table".
    */
   get isConcatTable() {
-    if (! this.meta?.concatTable) {
+    if (!this.meta?.concatTable) {
       let concatTable = false;
       if (this.choices.length > 0) {
         concatTable = this.choices
@@ -116,9 +151,9 @@ export class RollableTableModel {
       if (diceSides.includes(this.choices.length)) {
         diceExpression = `d${this.choices.length}`
       } else if (this.choices.length === 11) {
-        diceExpression =  `2d6`;
+        diceExpression = `2d6`;
       } else if (this.choices.length === 36) {
-        diceExpression =  `d66`;
+        diceExpression = `d66`;
       } else {
         diceExpression = undefined;
       }
@@ -127,7 +162,7 @@ export class RollableTableModel {
     return this.meta.diceExpression;
   }
 
-  *choiceWithLabel() {
+  * choiceWithLabel() {
     for (let index = 0; index < this.choices.length; index++) {
       const choice = this.choices[index];
       let label: string;
@@ -136,9 +171,9 @@ export class RollableTableModel {
         const digit2 = index % 6 + 1;
         label = `${digit1}${digit2}`;
       } else if (this.diceExpression === '2d6') {
-        label =`${index+2}`
+        label = `${index + 2}`
       } else {
-        label = (index+1).toString();
+        label = (index + 1).toString();
       }
       yield {choice, label};
     }
@@ -147,7 +182,18 @@ export class RollableTableModel {
   findChoice(choice: string) {
     const lcChoice = choice.toLowerCase();
     return this.choices.find((c) => {
-      return typeof c !== 'string' ? c.title.toLowerCase() === lcChoice : c.toLowerCase() === lcChoice;
+      let found = false;
+      switch (typeof c) {
+        case 'object':
+          if (c instanceof RollableTableModel) {
+            found = choice === c.title.toLowerCase();
+          }
+          break;
+        case 'string':
+        default:
+          found = choice === c.toLowerCase();
+      }
+      return found;
     })
   }
 
@@ -174,7 +220,7 @@ export class RollableTableModel {
   randomChoice(): RandomChoices | undefined {
     if (this.choices.length > 0) {
       this.resetLastChoice();
-      if (! this.isConcatTable) {
+      if (!this.isConcatTable) {
         // Mixed table. Return 1 choice. It might have been a concat table, so it might be an item in the list of
         // choices from that table.
         const roll = this.getRollForTable();
@@ -182,7 +228,7 @@ export class RollableTableModel {
         if (typeof choice !== 'undefined') {
           if (typeof choice === 'string') {
             this.lastChoice = choice;
-          } else {
+          } else if (choice instanceof RollableTableModel) {
             this.lastChoice = choice.randomChoice();
           }
           return this.lastChoice;
@@ -220,7 +266,7 @@ export class RollableTableModel {
 
   getRollForTable() {
     let roll: number;
-    if (! this.diceExpression || this.diceExpression !== '2d6') {
+    if (!this.diceExpression || this.diceExpression !== '2d6') {
       roll = getRandomIntInclusive(0, this.choices.length - 1); // d6 = 0-5, a table with 15 choices = 0-14, etc.
     } else { // Must be 2d6
       roll = getRandomIntInclusive(0, 5) + getRandomIntInclusive(0, 5); // 0-10
@@ -229,13 +275,12 @@ export class RollableTableModel {
   }
 
   depth(d = 1): number {
-    return this.choices.reduce((d: number, c: string | RollableTableModel) => {
-      if (typeof c === 'string') {
-        return d;
-      } else {
+    return this.choices.reduce((d: number, c: ChoiceType) => {
+      if (c instanceof RollableTableModel) {
         const newMax = c.depth(d + 1);
         return newMax > d ? newMax : d;
-      }
+        }
+      return d;
     }, d);
   }
 

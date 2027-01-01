@@ -27,7 +27,7 @@ function clickEntry(link: SearchResult) {
   <ul class="search-list" :class="{ embedded: isEmbedded }">
     <template v-if="results.length">
       <li v-for="link of results" :key="link.id">
-        <div class="search-entry" @click="clickEntry(link)">
+        <div class="search-entry" :class="{ 'command-entry': ! link.content}" @click="clickEntry(link)">
           <template v-if="! link.content" >
             <h2>{{ link.title }}</h2>
             <p v-if="link.description">{{ link.description }}</p>
@@ -89,6 +89,36 @@ div.search-entry.no-results {
   text-align: center;
   font-weight: bold;
   font-size: x-large;
+}
+
+div.search-entry.command-entry {
+  .command-help, :deep(.command-help) {
+
+    :deep(p) {
+      margin-bottom: .75rem;
+    }
+    :deep(strong) {
+      font-weight: bold;
+    }
+    :deep(em) {
+      font-style: normal;
+    }
+    :deep(code) {
+      font-size: 1rem;
+      font-weight: bold;
+    }
+    :deep(ul) {
+      list-style: none;
+      display: grid;
+      grid-template-columns: max-content 1fr;
+    }
+    :deep(ul li) {
+      grid-column: 1 / -1;
+      display: grid;
+      column-gap: 1rem;
+      grid-template-columns: subgrid;
+    }
+  }
 }
 
 

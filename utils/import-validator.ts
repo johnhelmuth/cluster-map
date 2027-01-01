@@ -11,7 +11,7 @@ import userPreferencesSchema from '~/data/schemas/user-preferences.schema.json';
 import rollableTableSchema from '~/data/schemas/tables/rollable-table.schema.json';
 import type { CharacterData } from '~/types/character/CharacterTypes';
 import type {UserPreferencesData} from "~/composables/use-user-preferences";
-import type {RollableTableData} from "~/types/TableTypes";
+import type {ExternalTableReference, RollableTableData} from "~/types/TableTypes";
 
 export function getParseClusters() : Parse {
   const parse = parser(clustersSchema, {
@@ -50,6 +50,13 @@ export function isRollableTableData(data: any): data is RollableTableData {
     console.warn('Invalid character. parseResults: ', parseResults);
   }
   return !! parseResults?.valid;
+}
+
+export function isExternalReferenceTable(data: any) : data is ExternalTableReference {
+  if (typeof data === 'object') {
+    return typeof (data?.externalID) !== 'undefined';
+  }
+  return false;
 }
 
 export const parseUserPreferences = parser(userPreferencesSchema, {

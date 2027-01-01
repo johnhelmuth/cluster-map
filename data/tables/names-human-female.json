@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1",
+  "type": "rollable-table",
+  "id": "names-human-female",
+  "title": "Human female full names",
+  "description": "Use this table to generate human female full names.",
+  "choices": [
+    {
+      "externalID": "names-human-female-given"
+    },
+    {
+      "externalID": "names-human-surname"
+    }
+  ]
+}

@@ -68,13 +68,19 @@ export class RollTableCommand implements CommandDefinition {
   get help() {
     const tables = getTables();
     return [
-      'Usage: /r ```<ROLLABLE-TABLE-NAME-OR-ID>```',
+      'Randomly selects one or more of the choices on a rollable table.',
       '',
-      '```<ROLLABLE-TABLE-NAME-OR-ID>``` is compared partially to table names or exactly to table IDs.',
+      'Usage: `/r <ROLLABLE-TABLE-NAME-OR-ID>`',
+      '',
+      '`<ROLLABLE-TABLE-NAME-OR-ID>` is compared partially to table names or exactly to table IDs.',
+      '',
+      'Aliases:  `/' + this.aliases.join('`, `/') + '`',
       '',
       'Current tables:',
+      '',
+      '* **ID** **Title**',
       ...(tables.map(t => {
-        return `* ${t.id} - ${t.title}\n`
+        return `* *${t.id}*  *${t.title}*\n`
       }))
     ];
   }
